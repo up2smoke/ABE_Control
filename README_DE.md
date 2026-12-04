@@ -76,7 +76,7 @@ Siehe auch [ABE_Bridge_Pinout.md](docs/de/ABE_Bridge_Pinout.md) und [esp32-s3_mi
 - **[BMS Bridge Wiki](docs/de/BMS_Bridge_wiki.md)** *(EN: [English](docs/BMS_Bridge_wiki.md))* — BLE-zu-CAN-Gateway & App-Proxy
 - **[Pinout-Übersicht](docs/de/ABE_Bridge_Pinout.md)** *(EN: [English](docs/ABE_Bridge_Pinout.md))* — Kurzreferenz der PCB-Belegung
 - **[VESC CAN-BMS Spezifikation](docs/Vesc_can_bms_Wiki/00_architecture.md)** — Referenz des VESC-BMS-CAN-Protokolls (EN)
-- **[VESC Lisp Technical Reference](https://github.com/up2smoke/h11_VsettLisp_M0D/blob/main/REFERENCE.md)** — Fahrprofile, Dual-Motor (`P11`/`P12`), S-Mode & CAN-Sync (EN)
+- **[VESC Lisp Technical Reference](https://github.com/up2smoke/h11_VsettLisp_M0D/blob/main/REFERENCE.md)** — Fahrprofile, Dual-Motor (`P11`/`P12`), Police Mode / S-Mode & CAN-Sync (EN)
 
 ---
 
