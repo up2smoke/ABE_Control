@@ -1,0 +1,16 @@
+CAN ID,Richtung,Name/Funktion,DLC,Byte 0,Byte 1,Byte 2,Byte 3,Byte 4,Byte 5,Byte 6,Byte 7,Einheit,Scaling,Quelle
+38,BMS->VESC,CAN_PACKET_BMS_V_TOT,8,v_tot (f32 auto),v_tot,v_tot,v_tot,v_charge (f32 auto),v_charge,v_charge,v_charge,V,1.0,bms_if_get_v_tot()
+39,BMS->VESC,CAN_PACKET_BMS_I,8,i_in (f32 auto),i_in,i_in,i_in,i_in_ic (f32 auto),i_in_ic,i_in_ic,i_in_ic,A,1.0,bms_if_get_i_in()
+40,BMS->VESC,CAN_PACKET_BMS_AH_WH,8,ah_cnt (f32 auto),ah_cnt,ah_cnt,ah_cnt,wh_cnt (f32 auto),wh_cnt,wh_cnt,wh_cnt,Ah / Wh,1.0,bms_if_get_ah_cnt()
+41,BMS->VESC,CAN_PACKET_BMS_V_CELL,8,ofs (u8),cell_num (u8),v_cell[ofs] (u16),v_cell[ofs],v_cell[ofs+1] (u16),v_cell[ofs+1],v_cell[ofs+2] (u16),v_cell[ofs+2],V,raw * 0.001,bms_if_get_v_cell()
+42,BMS->VESC,CAN_PACKET_BMS_BAL,7,cell_num (u8),bal_state (bits 47-40),bal_state (39-32),bal_state (31-24),bal_state (23-16),bal_state (15-8),bal_state (7-0),-,Boolean Bits,1.0,bms_if_is_balancing_cell()
+43,BMS->VESC,CAN_PACKET_BMS_TEMPS,8,ofs (u8),temp_adc_num (u8),temp[ofs] (i16),temp[ofs],temp[ofs+1] (i16),temp[ofs+1],temp[ofs+2] (i16),temp[ofs+2],°C,raw * 0.01,bms_if_get_temp()
+44,BMS->VESC,CAN_PACKET_BMS_HUM,8,temp_hum (i16),temp_hum,hum (i16),hum,temp_ic (i16),temp_ic,pressure (i16),pressure,°C/%/°C/Pa,0.01/0.01/0.01/10.0,bms_if_get_humsens_temp_pcb()
+45,BMS->VESC,CAN_PACKET_BMS_SOC_SOH_TEMP_STAT,8,v_cell_min (u16),v_cell_min,v_cell_max (u16),v_cell_max,soc (u8),soh (u8),t_cell_max (i8),status_flags (u8),V/V/%/%/°C/bits,raw*0.001 / raw/255.0 / 1.0,bms_if_get_v_cell_min()
+53,BMS->VESC,CAN_PACKET_BMS_AH_WH_CHG_TOTAL,8,ah_cnt_chg (f32 auto),ah_cnt_chg,ah_cnt_chg,ah_cnt_chg,wh_cnt_chg (f32 auto),wh_cnt_chg,wh_cnt_chg,wh_cnt_chg,Ah / Wh,1.0,bms_if_get_ah_cnt_chg_total()
+54,BMS->VESC,CAN_PACKET_BMS_AH_WH_DIS_TOTAL,8,ah_cnt_dis (f32 auto),ah_cnt_dis,ah_cnt_dis,ah_cnt_dis,wh_cnt_dis (f32 auto),wh_cnt_dis,wh_cnt_dis,wh_cnt_dis,Ah / Wh,1.0,bms_if_get_ah_cnt_dis_total()
+64,BMS->VESC,CAN_PACKET_BMS_STATUS_1,8,char 0,char 1,char 2,char 3,char 4,char 5,char 6,char 7,String,ASCII,m_values.status
+65,BMS->VESC,CAN_PACKET_BMS_STATUS_2,8,char 8,char 9,char 10,char 11,char 12,char 13,char 14,char 15,String,ASCII,m_values.status
+66,BMS->VESC,CAN_PACKET_BMS_STATUS_3,8,char 16,char 17,char 18,char 19,char 20,char 21,char 22,char 23,String,ASCII,m_values.status
+67,BMS->VESC,CAN_PACKET_BMS_STATUS_4,8,char 24,char 25,char 26,char 27,char 28,char 29,char 30,char 31,String,ASCII,m_values.status
+68,BMS->VESC,CAN_PACKET_BMS_STATUS_5,8,char 32,char 33,char 34,char 35,char 36,char 37,char 38,char 39,String,ASCII,m_values.status

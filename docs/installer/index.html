@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ESP32-S3 ABE Control – Web-Installer &amp; USB-Konfigurator</title>
+  <link rel="stylesheet" href="./style.css?v=20261201e">
+  <script type="module" src="https://unpkg.com/esp-web-tools@10/dist/web/install-button.js?module"></script>
+</head>
+<body>
+  <div class="container">
+    <header class="topbar">
+      <div class="brand">
+        <h1>ESP32-S3 ABE Control</h1>
+        <p class="sub" data-i18n="subtitle">Browser Web-Installer &amp; USB-Konfigurator (auch komplett ohne WLED)</p>
+      </div>
+      <div class="topbar-actions">
+        <span id="connPill" class="pill"><span class="dot"></span><span id="connText" data-i18n="disconnected">USB nicht verbunden</span></span>
+        <span id="dirtyPill" class="pill warn" style="display:none;" data-i18n="unsaved">Ungespeicherte Änderungen</span>
+        <span id="fwBadge" class="pill">FW —</span>
+        <button id="langBtn" class="btn sm" type="button">DE / EN</button>
+      </div>
+    </header>
+
+    <div id="browserWarn" class="banner hidden" data-i18n="browser_warn">
+      Dein Browser unterstützt keine Web Serial API. Bitte nutze <strong>Google Chrome</strong>, <strong>Microsoft Edge</strong> oder <strong>Opera</strong> am Desktop (HTTPS oder localhost).
+    </div>
+
+    <nav class="tabs">
+      <button class="tab-btn active" data-tab="install" type="button" data-i18n="tab_install">1. Web-Installer (Flash)</button>
+      <button class="tab-btn" data-tab="config" type="button" data-i18n="tab_config">2. USB-Konfigurator</button>
+      <button class="tab-btn" data-tab="diag" type="button" data-i18n="tab_diag">3. Live-Diagnose &amp; Konsole</button>
+      <button class="tab-btn" data-tab="lisp" type="button" data-i18n="tab_lisp">4. VESC LispBM</button>
+    </nav>
+
+    <!-- TAB 1: WEB INSTALLER -->
+    <section id="tab-install" class="tab-panel active">
+      <div class="grid">
+        <div class="card">
+          <h2 data-i18n="flash_title">Firmware per USB installieren</h2>
+          <p class="desc" data-i18n="flash_desc">
+            Flasht die komplette ESP32-S3 ABE Control Firmware (Bootloader, Partitionstabelle und App) direkt aus dem Browser auf dein Board.
+          </p>
+          <div class="install-box">
+            <esp-web-install-button id="espInstaller" manifest="./manifest.json">
+              <button slot="activate" class="btn primary" type="button" data-i18n="flash_btn">ESP32-S3 jetzt flashen</button>
+              <span slot="unsupported" data-i18n="flash_unsupported">Web Serial wird von diesem Browser nicht unterstützt (bitte Chrome/Edge verwenden).</span>
+              <span slot="not-allowed" data-i18n="flash_not_allowed">Web Serial erfordert HTTPS oder localhost.</span>
+            </esp-web-install-button>
+            <small style="color:var(--muted);" data-i18n="flash_target">
+              Ziel-Hardware: ESP32-S3 Mini v1.0.0 (FH4R2, 4 MB Flash, USB-CDC)
+            </small>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 data-i18n="howto_title">Anleitung &amp; Hinweise</h2>
+          <ol class="steps">
+            <li data-i18n="step_1">ESP32-S3 per USB-C-Datenkabel am PC anschließen. Falls der Tab „USB-Konfigurator“ noch verbunden ist, vorher trennen.</li>
+            <li data-i18n="step_2">Auf <strong>ESP32-S3 jetzt flashen</strong> klicken und den Port (z. B. <code>USB JTAG/serial debug unit</code>) auswählen.</li>
+            <li data-i18n="step_3">Falls ein leeres Board nicht automatisch reagiert: <code>BOOT</code> gedrückt halten, kurz <code>RST</code> drücken, <code>BOOT</code> loslassen und erneut starten.</li>
+            <li data-i18n="step_4">Nach dem Flash-Vorgang in den Tab <strong>2. USB-Konfigurator</strong> wechseln, auf <strong>USB verbinden</strong> klicken und Pins/Timings/CAN/BMS speichern.</li>
+          </ol>
+        </div>
+
+        <div class="card full">
+          <h2 data-i18n="downloads_title">Weitere Dateien &amp; Dokumentation</h2>
+          <p class="desc" data-i18n="downloads_desc">Für WLED-OTA-Updates (/update_s3), das VESC LispBM-Skript oder die Hardware-Verdrahtung:</p>
+          <div class="toolbar-group">
+            <a class="btn" href="./firmware/firmware.bin" download="abe_control_firmware.bin" data-i18n="dl_bin">firmware.bin herunterladen (WLED OTA)</a>
+            <a class="btn" href="https://github.com/up2smoke/h11_VsettLisp_M0D" target="_blank" rel="noopener">VESC LispBM (h11_VsettLisp_M0D)</a>
+            <a class="btn" href="https://github.com/up2smoke/h11_ABE_Display_Updater" target="_blank" rel="noopener">Display Updater (h11_ABE_Display_Updater)</a>
+            <a class="btn" href="../HOWTO.md" target="_blank" rel="noopener">HOWTO &amp; Testplan</a>
+            <a class="btn" href="../ABE_Control_Wiki.md" target="_blank" rel="noopener">ABE Control Wiki</a>
+            <a class="btn" href="../ABE_Bridge_Pinout.md" target="_blank" rel="noopener">Pinout-Übersicht</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: USB CONFIGURATOR -->
+    <section id="tab-config" class="tab-panel">
+      <div class="toolbar">
+        <div class="toolbar-group">
+          <button id="btnConnect" class="btn primary" type="button" data-i18n="btn_connect">USB verbinden</button>
+          <button id="btnDisconnect" class="btn" type="button" disabled data-i18n="btn_disconnect">Trennen</button>
+          <button id="btnLoad" class="btn" type="button" disabled data-i18n="btn_load">Aus S3 laden</button>
+          <button id="btnSave" class="btn ok" type="button" disabled data-i18n="btn_save">Auf S3 speichern</button>
+        </div>
+        <div class="toolbar-group">
+          <button id="btnExport" class="btn sm" type="button" data-i18n="btn_export">JSON Export</button>
+          <button id="btnImport" class="btn sm" type="button" data-i18n="btn_import">JSON Import</button>
+          <input id="importFile" type="file" accept=".json,application/json" style="display:none;">
+          <button id="btnDefaults" class="btn sm danger" type="button" disabled data-i18n="btn_defaults">Werkseinstellungen</button>
+          <button id="btnReboot" class="btn sm" type="button" disabled data-i18n="btn_reboot">S3 Neustart</button>
+        </div>
+      </div>
+
+      <div id="gpioBanner" class="gpio-banner hidden"></div>
+
+      <div id="configForm" class="grid">
+        <!-- I/O Table -->
+        <div class="card full">
+          <h2 data-i18n="io_title">I/O Kanäle (GPIOs, Modi &amp; Polarität)</h2>
+          <p class="desc" data-i18n="io_desc">Pin = -1 deaktiviert den Kanal. Änderungen an GPIO-Pins lösen automatisch einen S3-Neustart aus.</p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th data-i18n="col_chan">Kanal</th>
+                  <th>In GPIO <span class="rb-tag">Reboot</span></th>
+                  <th>Out GPIO <span class="rb-tag">Reboot</span></th>
+                  <th data-i18n="col_mode">Modus (Taster)</th>
+                  <th data-i18n="col_inv">Active-Low (Inv)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong data-i18n="ch_light">Fahrlicht</strong></td>
+                  <td><input type="number" min="-1" max="48" data-cfg="pinInLights"></td>
+                  <td><input type="number" min="-1" max="48" data-cfg="pinOutLights"></td>
+                  <td><input type="checkbox" data-cfg="lightsIsPushbutton"> <small data-i18n="pushbtn_lbl">Taster</small></td>
+                  <td><input type="checkbox" data-cfg="lightsActiveLow"></td>
+                </tr>
+                <tr>
+                  <td><strong data-i18n="ch_brake">Bremslicht</strong></td>
+                  <td><input type="number" min="-1" max="48" data-cfg="pinInBrake"></td>
+                  <td><input type="number" min="-1" max="48" data-cfg="pinOutBrake"></td>
+                  <td><span style="color:var(--muted);">—</span></td>
+                  <td><input type="checkbox" data-cfg="brakeActiveLow"></td>
+                </tr>
+                <tr>
+                  <td><strong data-i18n="ch_left">Blinker Links</strong></td>
+                  <td><input type="number" min="-1" max="48" data-cfg="pinInTurnL"></td>
+                  <td><input type="number" min="-1" max="48" data-cfg="pinOutTurnL"></td>
+                  <td><input type="checkbox" data-cfg="turnLIsPushbutton"> <small data-i18n="pushbtn_lbl">Taster</small></td>
+                  <td><input type="checkbox" data-cfg="turnLActiveLow"></td>
+                </tr>
+                <tr>
+                  <td><strong data-i18n="ch_right">Blinker Rechts</strong></td>
+                  <td><input type="number" min="-1" max="48" data-cfg="pinInTurnR"></td>
+                  <td><input type="number" min="-1" max="48" data-cfg="pinOutTurnR"></td>
+                  <td><input type="checkbox" data-cfg="turnRIsPushbutton"> <small data-i18n="pushbtn_lbl">Taster</small></td>
+                  <td><input type="checkbox" data-cfg="turnRActiveLow"></td>
+                </tr>
+                <tr>
+                  <td><strong>DDM (Dual Motor)</strong></td>
+                  <td><input type="number" min="-1" max="48" data-cfg="pinInDdm"></td>
+                  <td><input type="number" min="-1" max="48" data-cfg="pinOutDdm"></td>
+                  <td><input type="checkbox" data-cfg="ddmIsPushbutton"> <small data-i18n="pushbtn_lbl">Taster</small></td>
+                  <td><input type="checkbox" data-cfg="ddmActiveLow"></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Custom Outputs & Mapping -->
+        <div class="card">
+          <h2 data-i18n="map_title">Zusatz-Ausgänge &amp; Logic-Mapping</h2>
+          <p class="desc" data-i18n="map_desc">Ordnet EXT1 (GPIO 12) / EXT2 (GPIO 13) einer beliebigen Signalquelle zu (DDM_OUT folgt fest DDM_IN).</p>
+          <div class="form-grid">
+            <div class="field">
+              <label><span>EXT1 (GPIO)</span><span class="rb-tag">Reboot</span></label>
+              <input type="number" min="-1" max="48" data-cfg="pinExt1">
+            </div>
+            <div class="field">
+              <label><span>EXT2 (GPIO)</span><span class="rb-tag">Reboot</span></label>
+              <input type="number" min="-1" max="48" data-cfg="pinExt2">
+            </div>
+            <div class="field">
+              <label><span data-i18n="map_ext1">Quelle: EXT1</span></label>
+              <select data-cfg="mapOutExt1" class="map-select"></select>
+            </div>
+            <div class="field">
+              <label><span data-i18n="map_ext2">Quelle: EXT2</span></label>
+              <select data-cfg="mapOutExt2" class="map-select"></select>
+            </div>
+            <div class="field">
+              <label>Name EXT1</label>
+              <input type="text" maxlength="15" data-cfg="nameOutExt1">
+            </div>
+            <div class="field">
+              <label>Name EXT2</label>
+              <input type="text" maxlength="15" data-cfg="nameOutExt2">
+            </div>
+          </div>
+        </div>
+
+        <!-- System & Display -->
+        <div class="card">
+          <h2 data-i18n="sys_title">System &amp; Display-Integration</h2>
+          <p class="desc" data-i18n="sys_desc">WS2812B Status-LED, VESC-Display-Sync und Debug-Logs über USB-Serial.</p>
+          <div class="form-grid" style="margin-bottom:12px;">
+            <div class="field">
+              <label><span data-i18n="sys_led_gpio">Status WS2812B-LED (GPIO)</span><span class="rb-tag">Reboot</span></label>
+              <input type="number" min="-1" max="48" data-cfg="pinLedStat">
+            </div>
+          </div>
+          <div class="checks">
+            <label class="check-row">
+              <span data-i18n="sys_dcl">Display steuert Fahrlicht (Display_Light)</span>
+              <input type="checkbox" data-cfg="displayControlsLights">
+            </label>
+            <label class="check-row">
+              <span data-i18n="sys_p01">Display P01 steuert AmbiLight</span>
+              <input type="checkbox" data-cfg="displayP01">
+            </label>
+            <label class="check-row">
+              <span data-i18n="sys_dbga">Debug App-Logs über USB (debugApp)</span>
+              <input type="checkbox" data-cfg="debugApp">
+            </label>
+            <label class="check-row">
+              <span data-i18n="sys_dbgb">Debug BMS/CAN-Logs über USB (debugBms)</span>
+              <input type="checkbox" data-cfg="debugBms">
+            </label>
+          </div>
+        </div>
+
+        <!-- Timings -->
+        <div class="card">
+          <h2 data-i18n="tm_title">Timings &amp; Lichteffekte</h2>
+          <p class="desc" data-i18n="tm_desc">Alle Zeitwerte in Millisekunden (Sofort wirksam ohne Reboot).</p>
+          <div class="form-grid">
+            <div class="field">
+              <label><span data-i18n="tm_fade">Fahrlicht Fade (ms)</span></label>
+              <input type="number" min="1" max="10000" data-cfg="lightsFadeMs">
+            </div>
+            <div class="field">
+              <label><span data-i18n="tm_bfade">Bremslicht Fade-Out (ms)</span></label>
+              <input type="number" min="1" max="10000" data-cfg="brakeFadeoutMs">
+            </div>
+            <div class="field">
+              <label><span data-i18n="tm_bon">Blinker An (ms)</span></label>
+              <input type="number" min="1" max="5000" data-cfg="blinkOnMs">
+            </div>
+            <div class="field">
+              <label><span data-i18n="tm_boff">Blinker Aus (ms)</span></label>
+              <input type="number" min="0" max="5000" data-cfg="blinkOffMs">
+            </div>
+            <div class="field">
+              <label><span data-i18n="tm_scnt">Strobe Anzahl Blitze</span></label>
+              <input type="number" min="0" max="255" data-cfg="strobeCount">
+            </div>
+            <div class="field">
+              <label><span data-i18n="tm_son">Strobe An (ms)</span></label>
+              <input type="number" min="1" max="2000" data-cfg="strobeOnMs">
+            </div>
+            <div class="field">
+              <label><span data-i18n="tm_soff">Strobe Aus (ms)</span></label>
+              <input type="number" min="0" max="2000" data-cfg="strobeOffMs">
+            </div>
+          </div>
+        </div>
+
+        <!-- CAN & BMS -->
+        <div class="card">
+          <h2 data-i18n="can_title">VESC CAN-Bus &amp; Smart-BMS Bridge</h2>
+          <p class="desc" data-i18n="can_desc">Einstellungen für VESC TWAI CAN und BLE-BMS-Gateway.</p>
+          <div class="checks" style="margin-bottom:12px;">
+            <label class="check-row">
+              <span><span>CAN-Bus aktivieren (canEnabled)</span> <span class="rb-tag">Reboot</span></span>
+              <input type="checkbox" data-cfg="canEnabled">
+            </label>
+            <label class="check-row">
+              <span><span>Smart-BMS BLE Bridge aktivieren (bmsEnabled)</span> <span class="rb-tag">Reboot</span></span>
+              <input type="checkbox" data-cfg="bmsEnabled">
+            </label>
+          </div>
+          <div class="form-grid">
+            <div class="field">
+              <label><span>CAN RX GPIO</span><span class="rb-tag">Reboot</span></label>
+              <input type="number" min="-1" max="48" data-cfg="canRxPin">
+            </div>
+            <div class="field">
+              <label><span>CAN TX GPIO</span><span class="rb-tag">Reboot</span></label>
+              <input type="number" min="-1" max="48" data-cfg="canTxPin">
+            </div>
+            <div class="field">
+              <label><span>VESC BMS CAN-ID</span></label>
+              <input type="number" min="0" max="254" data-cfg="bmsCanId">
+            </div>
+            <div class="field">
+              <label><span>BMS Typ</span><span class="rb-tag">Reboot</span></label>
+              <select data-cfg="bmsType">
+                <option value="0">0 – Aus / None</option>
+                <option value="1">1 – JBD / Xiaoxiang</option>
+                <option value="2">2 – ANT BMS</option>
+                <option value="3">3 – JK / Jikong</option>
+                <option value="4">4 – Daly Smart BMS</option>
+              </select>
+            </div>
+            <div class="field" style="grid-column: 1 / -1;">
+              <label><span>BMS BLE MAC-Adresse</span><span class="rb-tag">Reboot</span></label>
+              <input type="text" maxlength="17" placeholder="AA:BB:CC:DD:EE:FF" data-cfg="bmsMac">
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: LIVE DIAGNOSTICS & CONSOLE -->
+    <section id="tab-diag" class="tab-panel">
+      <div class="toolbar">
+        <div class="toolbar-group">
+          <button id="btnDiagConnect" class="btn primary" type="button" data-i18n="btn_connect">USB verbinden</button>
+          <button id="btnPollToggle" class="btn" type="button" disabled data-i18n="btn_poll_start">Live-Status Polling starten</button>
+          <button id="btnStatusOnce" class="btn sm" type="button" disabled data-i18n="btn_status_once">Status abfragen</button>
+        </div>
+        <div class="toolbar-group">
+          <button class="btn sm cmd-quick" data-cmd="test" type="button" disabled>CAN Self-Test (test)</button>
+          <button class="btn sm cmd-quick" data-cmd="send_one" type="button" disabled>send_one</button>
+          <button class="btn sm cmd-quick" data-cmd="send_eid" type="button" disabled>send_eid</button>
+          <button id="btnClearLog" class="btn sm" type="button" data-i18n="btn_clear">Log leeren</button>
+        </div>
+      </div>
+
+      <div class="grid">
+        <div class="card full">
+          <h2 data-i18n="live_title">Live-Telemetrie &amp; I/O-Zustand</h2>
+          <p class="desc" data-i18n="live_desc">Zeigt aktuelle Zustände des ESP32-S3 in Echtzeit (Polling über USB Serial, ohne WLED).</p>
+          <div class="live-grid">
+            <div class="stat-tile" id="st-lights"><div class="k">Fahrlicht</div><div class="v">—</div></div>
+            <div class="stat-tile" id="st-brake"><div class="k">Bremse</div><div class="v">—</div></div>
+            <div class="stat-tile" id="st-turnL"><div class="k">Blinker L</div><div class="v">—</div></div>
+            <div class="stat-tile" id="st-turnR"><div class="k">Blinker R</div><div class="v">—</div></div>
+            <div class="stat-tile" id="st-hazard"><div class="k">Warnblinker</div><div class="v">—</div></div>
+            <div class="stat-tile" id="st-strobe"><div class="k">Strobe</div><div class="v">—</div></div>
+            <div class="stat-tile" id="st-ddm"><div class="k">DDM</div><div class="v">—</div></div>
+            <div class="stat-tile" id="st-disp"><div class="k">Display / P01</div><div class="v">—</div></div>
+            <div class="stat-tile" id="st-speed"><div class="k">VESC Speed</div><div class="v">—</div></div>
+            <div class="stat-tile" id="st-bms"><div class="k">BMS</div><div class="v">—</div></div>
+          </div>
+        </div>
+
+        <div class="card full">
+          <h2 data-i18n="console_title">USB Serial Konsole</h2>
+          <div id="serialLog" class="console"></div>
+          <div class="console-input">
+            <input id="cmdInput" type="text" placeholder='Befehl senden, z. B. test oder {"cmd":"getConfig"}' disabled>
+            <button id="btnSendCmd" class="btn primary" type="button" disabled data-i18n="btn_send">Senden</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: VESC LISPBM CONFIGURATOR -->
+    <section id="tab-lisp" class="tab-panel">
+      <div class="toolbar">
+        <div class="toolbar-group">
+          <button id="btnLispFetch" class="btn primary" type="button" data-i18n="lisp_btn_fetch">Von GitHub laden (h11_VsettLisp_M0D)</button>
+          <span id="lispSourcePill" class="pill" data-i18n="lisp_not_loaded">Noch nicht geladen</span>
+        </div>
+        <div class="toolbar-group">
+          <button id="btnLispDownload" class="btn ok" type="button" disabled data-i18n="lisp_btn_download">.lisp herunterladen</button>
+        </div>
+      </div>
+
+      <div id="lispForm" class="grid-2">
+        <!-- Riding Profiles -->
+        <div class="card full">
+          <h2 data-i18n="lisp_prof_title">Fahrprofile (Normal &amp; S-Mode)</h2>
+          <p class="desc" data-i18n="lisp_prof_desc">Skaliert Master (P12) &amp; CAN-Slave (P11) dynamisch vom Basis-Motorstrom. Benötigt VESC Firmware v7.</p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th data-i18n="lisp_col_gear">Gang</th>
+                  <th data-i18n="lisp_col_n_spd">Normal km/h</th>
+                  <th data-i18n="lisp_col_n_cur">Normal Strom (A)</th>
+                  <th data-i18n="lisp_col_s_spd">S-Mode km/h</th>
+                  <th data-i18n="lisp_col_s_cur">S-Mode Strom (A)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong data-i18n="lisp_gear_1">Gang 1</strong></td>
+                  <td><input type="number" min="1" max="250" data-lisp-prof="profile_1" data-lisp-idx="0"></td>
+                  <td><input type="number" min="1" max="500" data-lisp-prof="profile_1" data-lisp-idx="1"></td>
+                  <td><input type="number" min="1" max="250" data-lisp-prof="profile_S1" data-lisp-idx="0"></td>
+                  <td><input type="number" min="1" max="500" data-lisp-prof="profile_S1" data-lisp-idx="1"></td>
+                </tr>
+                <tr>
+                  <td><strong data-i18n="lisp_gear_2">Gang 2</strong></td>
+                  <td><input type="number" min="1" max="250" data-lisp-prof="profile_2" data-lisp-idx="0"></td>
+                  <td><input type="number" min="1" max="500" data-lisp-prof="profile_2" data-lisp-idx="1"></td>
+                  <td><input type="number" min="1" max="250" data-lisp-prof="profile_S2" data-lisp-idx="0"></td>
+                  <td><input type="number" min="1" max="500" data-lisp-prof="profile_S2" data-lisp-idx="1"></td>
+                </tr>
+                <tr>
+                  <td><strong data-i18n="lisp_gear_3">Gang 3</strong> <small style="color:var(--muted);" data-i18n="lisp_fallback_tag">(Fallback)</small></td>
+                  <td><input type="number" min="1" max="250" data-lisp-prof="profile_3" data-lisp-idx="0"></td>
+                  <td><input type="number" min="1" max="500" data-lisp-prof="profile_3" data-lisp-idx="1"></td>
+                  <td><input type="number" min="1" max="250" data-lisp-prof="profile_S3" data-lisp-idx="0"></td>
+                  <td><input type="number" min="1" max="500" data-lisp-prof="profile_S3" data-lisp-idx="1"></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- CAN & Wheel -->
+        <div class="card">
+          <h2 data-i18n="lisp_can_title">CAN-Slave &amp; Rad-/Motor-Parameter</h2>
+          <p class="desc" data-i18n="lisp_can_desc">Mehrere Slave-IDs per Leerzeichen trennen (z. B. <code>49 50</code>). p06/p07 dienen als Startwerte bis zum ersten Display-Paket.</p>
+          <div class="form-grid compact">
+            <div class="field" style="grid-column: 1 / -1;">
+              <label><span>CAN Slave ID(s) (<code>can_slave_id_list</code>)</span></label>
+              <input type="text" placeholder="61" data-lisp-key="can_slave_id_list">
+            </div>
+            <div class="field">
+              <label><span data-i18n="lisp_p06">Raddurchmesser Zoll (p06)</span></label>
+              <input type="number" min="1" max="50" data-lisp-key="p06">
+            </div>
+            <div class="field">
+              <label><span data-i18n="lisp_p07">Magnetanzahl (p07)</span></label>
+              <input type="number" min="1" max="200" data-lisp-key="p07">
+            </div>
+          </div>
+        </div>
+
+        <!-- S-Mode & ADC -->
+        <div class="card">
+          <h2 data-i18n="lisp_smode_title">S-Mode &amp; ADC-Erkennung</h2>
+          <p class="desc" data-i18n="lisp_smode_desc">Gang-Sequenz + Licht-Taste AN aktiviert S-Mode; Gas + Bremse halten beendet ihn.</p>
+          <div class="form-grid compact" style="margin-bottom:12px;">
+            <div class="field" style="grid-column: 1 / -1;">
+              <label><span data-i18n="lisp_gearkey">Gang-Kombo (<code>gear-key</code>)</span></label>
+              <input type="text" placeholder="1 2 3 2 3 2 3" data-lisp-key="gear-key">
+            </div>
+            <div class="field">
+              <label><span data-i18n="lisp_adc_thr">ADC-Schwelle V (<code>adc-threshold</code>)</span></label>
+              <input type="number" step="0.05" min="0.1" max="3.3" data-lisp-key="adc-threshold">
+            </div>
+            <div class="field">
+              <label><span data-i18n="lisp_adc_exit">Exit Haltezeit s (<code>adc-hold-exit-time</code>)</span></label>
+              <input type="number" step="0.05" min="0.05" max="5" data-lisp-key="adc-hold-exit-time">
+            </div>
+          </div>
+          <div class="checks">
+            <label class="check-row">
+              <span data-i18n="lisp_adc2_al">Bremse ADC2 Active-Low (<code>adc2-active-low</code>)</span>
+              <input type="checkbox" data-lisp-bool="adc2-active-low">
+            </label>
+          </div>
+        </div>
+
+        <!-- Temperature Limits -->
+        <div class="card">
+          <h2 data-i18n="lisp_temp_title">Temperatur-Warnungen (Display)</h2>
+          <p class="desc" data-i18n="lisp_temp_desc">Schwellwerte für die Fehler-Icons <code>E09</code> (MOSFET) und <code>E07</code> (Motor) am Display.</p>
+          <div class="form-grid compact">
+            <div class="field">
+              <label><span data-i18n="lisp_fet">FET Temp-Limit °C (E09)</span></label>
+              <input type="number" step="0.5" min="20" max="150" data-lisp-key="fet-temp-limit">
+            </div>
+            <div class="field">
+              <label><span data-i18n="lisp_mot">Motor Temp-Limit °C (E07)</span></label>
+              <input type="number" step="0.5" min="20" max="250" data-lisp-key="motor-temp-limit">
+            </div>
+          </div>
+        </div>
+
+        <!-- Sound & Telemetry -->
+        <div class="card">
+          <h2 data-i18n="lisp_misc_title">Sound, ABE-Telemetrie &amp; Debug</h2>
+          <p class="desc" data-i18n="lisp_misc_desc">Motor-Töne (<code>foc-beep</code>), Speedbar-Telemetrie für ABE Control und Lisp-Konsole.</p>
+          <div class="checks">
+            <label class="check-row">
+              <span data-i18n="lisp_boot_snd"><code>boot_sound</code> (Kim Possible)</span>
+              <input type="checkbox" data-lisp-bool="boot_sound">
+            </label>
+            <label class="check-row">
+              <span data-i18n="lisp_unl_snd">S-Mode <code>unlock_sound</code> (Audi)</span>
+              <input type="checkbox" data-lisp-bool="unlock_sound">
+            </label>
+            <label class="check-row">
+              <span data-i18n="lisp_spd_can"><code>send_speed_can</code> (Speedbar)</span>
+              <input type="checkbox" data-lisp-bool="send_speed_can">
+            </label>
+            <label class="check-row">
+              <span data-i18n="lisp_dbg">Lisp-Konsole Debug (<code>debug</code>)</span>
+              <input type="checkbox" data-lisp-bool="debug">
+            </label>
+          </div>
+        </div>
+
+        <!-- Preview -->
+        <div class="card full">
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
+            <h2 style="margin:0;" data-i18n="lisp_prev_title">Vorschau: User-Settings-Block</h2>
+            <div class="toolbar-group">
+              <a class="btn sm" href="https://github.com/up2smoke/h11_VsettLisp_M0D#readme" target="_blank" rel="noopener">h11_VsettLisp_M0D Repo</a>
+              <a class="btn sm" href="../lisp_usersettings_wiki.md" target="_blank" rel="noopener">User Settings Wiki</a>
+            </div>
+          </div>
+          <p class="desc" data-i18n="lisp_prev_desc">Es werden nur die <code>(define ...)</code>-Werte im oberen Block ersetzt; die komplette interne Logik darunter bleibt unverändert.</p>
+          <pre id="lispPreview" class="console lisp-preview">Noch kein Lisp-Skript geladen…</pre>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <span>ESP32-S3 ABE Control &middot; <a href="https://github.com/up2smoke/ABE_Control" target="_blank" rel="noopener">GitHub Repository</a></span>
+      <span>Made with <span class="abe-h">&#9829;&#xFE0E;</span>, &#129504; &amp; <b>AI</b>, by: <a href="https://t.me/s1m0n_x" target="_blank" rel="noopener">s1m0n</a></span>
+    </footer>
+  </div>
+
+  <div id="toast" class="toast"></div>
+  <script src="./app.js?v=20261201e"></script>
+</body>
+</html>
