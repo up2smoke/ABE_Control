@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>ESP32-S3 ABE Control – Web-Installer &amp; USB-Konfigurator</title>
-  <link rel="stylesheet" href="./style.css?v=20261225z27">
+  <link rel="stylesheet" href="./style.css?v=20261225z30">
   <script type="module" src="https://unpkg.com/esp-web-tools@10/dist/web/install-button.js?module"></script>
 </head>
 <body>
@@ -618,7 +618,8 @@
             <button id="btnDevClose" class="btn sm" type="button">Schließen</button>
           </div>
           <p class="desc">Direktes Patching der ESC &harr; Display Bytes, Bits (0–7) &amp; Error-Auslöser im geladenen Lisp-Skript.</p>
-          <div class="table-wrap">
+          <div class="table-wrap dev-table-wrap">
+            <svg id="devLinksSvg" class="dev-links-svg" aria-hidden="true"></svg>
             <table class="dev-table">
               <thead>
                 <tr>
@@ -630,25 +631,25 @@
               </thead>
               <tbody>
                 <tr class="dev-sec-row"><td colspan="4">Error-Codes (ESC &rarr; Disp)</td></tr>
-                <tr>
+                <tr data-dev-row="e06" data-dev-dir="esc">
                   <td><code class="code-err">E06</code> <strong>Akku</strong></td>
                   <td><div class="input-unit-wrap"><input type="number" min="0" max="14" data-dev-key="e06-byte"><span class="input-unit unit-sm">Byte</span></div></td>
                   <td><div class="input-unit-wrap"><input type="number" min="0" max="7" data-dev-bit="e06-bit"><span class="input-unit unit-sm">Bit</span></div></td>
                   <td><span class="dev-meta"><code>Cutoff End</code> +V / <code>Regen Cutoff End</code> -V / Fault 1&amp;2</span></td>
                 </tr>
-                <tr>
+                <tr data-dev-row="e07" data-dev-dir="esc">
                   <td><code class="code-err">E07</code> <strong>Motor-Temp</strong></td>
                   <td><div class="input-unit-wrap"><input type="number" min="0" max="14" data-dev-key="e07-byte"><span class="input-unit unit-sm">Byte</span></div></td>
                   <td><div class="input-unit-wrap"><input type="number" min="0" max="7" data-dev-bit="e07-bit"><span class="input-unit unit-sm">Bit</span></div></td>
                   <td><span class="dev-meta">VESC <code>l-temp-motor-start</code> / Fault 6</span></td>
                 </tr>
-                <tr>
+                <tr data-dev-row="e08" data-dev-dir="esc">
                   <td><code class="code-err">E08</code> <strong>Throttle</strong></td>
                   <td><div class="input-unit-wrap"><input type="number" min="0" max="14" data-dev-key="e08-byte"><span class="input-unit unit-sm">Byte</span></div></td>
                   <td><div class="input-unit-wrap"><input type="number" min="0" max="7" data-dev-bit="e08-bit"><span class="input-unit unit-sm">Bit</span></div></td>
                   <td><span class="dev-meta">VESC <code>app-adc-range-ok</code></span></td>
                 </tr>
-                <tr>
+                <tr data-dev-row="e09" data-dev-dir="esc">
                   <td><code class="code-err">E09</code> <strong>FET-Temp</strong></td>
                   <td><div class="input-unit-wrap"><input type="number" min="0" max="14" data-dev-key="e09-byte"><span class="input-unit unit-sm">Byte</span></div></td>
                   <td><div class="input-unit-wrap"><input type="number" min="0" max="7" data-dev-bit="e09-bit"><span class="input-unit unit-sm">Bit</span></div></td>
@@ -656,31 +657,31 @@
                 </tr>
 
                 <tr class="dev-sec-row"><td colspan="4">Steuerung &amp; Blinker</td></tr>
-                <tr>
+                <tr data-dev-row="lbtn" data-dev-dir="disp">
                   <td><strong>Licht-Taste</strong> <small class="dev-dir">Disp &rarr; ESC</small></td>
                   <td><div class="input-unit-wrap"><input type="number" min="0" max="14" data-dev-key="lbtn-byte"><span class="input-unit unit-sm">Byte</span></div></td>
                   <td><div class="input-unit-wrap"><input type="number" min="0" max="7" data-dev-bit="lbtn-bit"><span class="input-unit unit-sm">Bit</span></div></td>
                   <td><span class="dev-meta">Display-Taste (<code>disp-pkt</code>)</span></td>
                 </tr>
-                <tr>
+                <tr data-dev-row="brake" data-dev-dir="esc">
                   <td><strong>Bremse</strong> <small class="dev-dir">ESC &rarr; Disp</small></td>
                   <td><div class="input-unit-wrap"><input type="number" min="0" max="14" data-dev-key="brake-byte"><span class="input-unit unit-sm">Byte</span></div></td>
                   <td><div class="input-unit-wrap"><input type="number" min="0" max="7" data-dev-bit="brake-bit"><span class="input-unit unit-sm">Bit</span></div></td>
                   <td><span class="dev-meta">ADC2 aktiv</span></td>
                 </tr>
-                <tr>
+                <tr data-dev-row="dual" data-dev-dir="esc">
                   <td><strong>Dual-Icon</strong> <small class="dev-dir">ESC &rarr; Disp</small></td>
                   <td><div class="input-unit-wrap"><input type="number" min="0" max="14" data-dev-key="dual-byte"><span class="input-unit unit-sm">Byte</span></div></td>
                   <td><div class="input-unit-wrap"><input type="number" min="0" max="7" data-dev-bit="dual-bit"><span class="input-unit unit-sm">Bit</span></div></td>
                   <td><span class="dev-meta">Dual aktiv (<code>P12</code> &ge; 4)</span></td>
                 </tr>
-                <tr>
+                <tr data-dev-row="blink-l" data-dev-dir="esc">
                   <td><strong>Blinker Links</strong> <small class="dev-dir">ESC &rarr; Disp</small></td>
                   <td><div class="input-unit-wrap"><input type="number" min="0" max="14" data-dev-key="blink-l-byte"><span class="input-unit unit-sm">Byte</span></div></td>
                   <td><div class="input-unit-wrap"><input type="number" min="0" max="7" data-dev-bit="blink-l-bit"><span class="input-unit unit-sm">Bit</span></div></td>
                   <td><span class="dev-meta">CAN Blinker L</span> <span class="pill err" style="padding:1px 7px; font-size:0.7rem; margin-left:6px;">Benötigt CAN</span></td>
                 </tr>
-                <tr>
+                <tr data-dev-row="blink-r" data-dev-dir="esc">
                   <td><strong>Blinker Rechts</strong> <small class="dev-dir">ESC &rarr; Disp</small></td>
                   <td><div class="input-unit-wrap"><input type="number" min="0" max="14" data-dev-key="blink-r-byte"><span class="input-unit unit-sm">Byte</span></div></td>
                   <td><div class="input-unit-wrap"><input type="number" min="0" max="7" data-dev-bit="blink-r-bit"><span class="input-unit unit-sm">Bit</span></div></td>
@@ -688,37 +689,37 @@
                 </tr>
 
                 <tr class="dev-sec-row"><td colspan="4">P-Settings (Disp &rarr; ESC)</td></tr>
-                <tr>
+                <tr data-dev-row="p01" data-dev-dir="disp">
                   <td><code>P01</code> <strong>AmbiLight</strong> <small class="dev-dir">Disp &rarr; ESC</small></td>
                   <td><div class="input-unit-wrap"><input type="number" min="0" max="14" data-dev-key="p01-byte"><span class="input-unit unit-sm">Byte</span></div></td>
                   <td><div class="input-unit-wrap"><input type="number" min="0" max="7" data-dev-bit="p01-bit"><span class="input-unit unit-sm">Bit</span></div></td>
                   <td><span class="dev-meta">0–1 (AmbiLight)</span> <span class="pill err" style="padding:1px 7px; font-size:0.7rem; margin-left:6px;">Benötigt CAN</span></td>
                 </tr>
-                <tr>
+                <tr data-dev-row="p06" data-dev-dir="disp">
                   <td><code>P06</code> <strong>Rad (Zoll)</strong> <small class="dev-dir">Disp &rarr; ESC</small></td>
                   <td><div class="input-unit-wrap"><input type="number" min="0" max="14" data-dev-key="p06-byte"><span class="input-unit unit-sm">Byte</span></div></td>
                   <td><span class="dev-byte-ref">0–7 (8 Bit)</span></td>
                   <td><span class="dev-meta">Raddurchmesser (<code>disp-pkt</code>)</span></td>
                 </tr>
-                <tr>
+                <tr data-dev-row="p07" data-dev-dir="disp">
                   <td><code>P07</code> <strong>Magnete</strong> <small class="dev-dir">Disp &rarr; ESC</small></td>
                   <td><div class="input-unit-wrap"><input type="number" min="0" max="14" data-dev-key="p07-byte"><span class="input-unit unit-sm">Byte</span></div></td>
                   <td><span class="dev-byte-ref">0–7 (8 Bit)</span></td>
                   <td><span class="dev-meta">Magnetanzahl (<code>disp-pkt</code>)</span></td>
                 </tr>
-                <tr>
+                <tr data-dev-row="p11" data-dev-dir="disp">
                   <td><code>P11</code> <strong>E-Bremse</strong> <small class="dev-dir">Disp &rarr; ESC</small></td>
                   <td><div class="input-unit-wrap"><input type="number" min="0" max="14" data-dev-key="p11-byte"><span class="input-unit unit-sm">Byte</span></div></td>
-                  <td><div class="input-unit-wrap"><input type="number" min="0" max="5" data-dev-key="p11-bit"><span class="input-unit unit-sm">Bit</span></div></td>
+                  <td><div class="input-unit-wrap"><input type="number" min="0" max="5" data-dev-key="p11-bit"><span class="input-bit-end" data-bit-end="p11-bit">&ndash;5</span><span class="input-unit unit-sm">Bit</span></div></td>
                   <td><span class="dev-meta">0–5 (3-Bit Start)</span></td>
                 </tr>
-                <tr>
+                <tr data-dev-row="p12" data-dev-dir="disp">
                   <td><code>P12</code> <strong>Motor-Split</strong> <small class="dev-dir">Disp &rarr; ESC</small></td>
                   <td><div class="input-unit-wrap"><input type="number" min="0" max="14" data-dev-key="p12-byte"><span class="input-unit unit-sm">Byte</span></div></td>
-                  <td><div class="input-unit-wrap"><input type="number" min="0" max="5" data-dev-key="p12-bit"><span class="input-unit unit-sm">Bit</span></div></td>
+                  <td><div class="input-unit-wrap"><input type="number" min="0" max="5" data-dev-key="p12-bit"><span class="input-bit-end" data-bit-end="p12-bit">&ndash;2</span><span class="input-unit unit-sm">Bit</span></div></td>
                   <td><span class="dev-meta">1–4 (3-Bit Start &middot; Rear / Front / Dual)</span></td>
                 </tr>
-                <tr>
+                <tr data-dev-row="tc" data-dev-dir="disp">
                   <td><code>P17</code> <strong>Traktion (TC)</strong> <small class="dev-dir">Disp &rarr; ESC</small></td>
                   <td><div class="input-unit-wrap"><input type="number" min="0" max="14" data-dev-key="tc-byte"><span class="input-unit unit-sm">Byte</span></div></td>
                   <td><div class="input-unit-wrap"><input type="number" min="0" max="7" data-dev-bit="tc-bit"><span class="input-unit unit-sm">Bit</span></div></td>
@@ -726,13 +727,13 @@
                 </tr>
 
                 <tr class="dev-sec-row"><td colspan="4">Status-Icons (ESC &rarr; Disp)</td></tr>
-                <tr>
+                <tr data-dev-row="smode" data-dev-dir="esc">
                   <td><strong>Tempomat (S-Mode)</strong> <small class="dev-dir">ESC &rarr; Disp</small></td>
                   <td><div class="input-unit-wrap"><input type="number" min="0" max="14" data-dev-key="smode-byte"><span class="input-unit unit-sm">Byte</span></div></td>
                   <td><div class="input-unit-wrap"><input type="number" min="0" max="7" data-dev-bit="smode-bit"><span class="input-unit unit-sm">Bit</span></div></td>
                   <td><span class="dev-meta">Original Tempomat-Icon (S-Mode)</span></td>
                 </tr>
-                <tr>
+                <tr data-dev-row="light" data-dev-dir="esc">
                   <td><strong>Licht-Icon</strong> <small class="dev-dir">ESC &rarr; Disp</small></td>
                   <td><div class="input-unit-wrap"><input type="number" min="0" max="14" data-dev-key="light-byte"><span class="input-unit unit-sm">Byte</span></div></td>
                   <td><div class="input-unit-wrap"><input type="number" min="0" max="7" data-dev-bit="light-bit"><span class="input-unit unit-sm">Bit</span></div></td>
@@ -767,6 +768,6 @@
   </div>
 
   <div id="toast" class="toast"></div>
-  <script src="./app.js?v=20261225z27"></script>
+  <script src="./app.js?v=20261225z30"></script>
 </body>
 </html>

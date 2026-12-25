@@ -508,6 +508,19 @@ input.input-err {
   letter-spacing: 0.01em;
 }
 
+.input-bit-end {
+  display: inline-flex;
+  align-items: center;
+  padding-right: 6px;
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--muted);
+  opacity: 0.72;
+  pointer-events: none;
+  user-select: none;
+}
+
 /* ── Hidden Dev Card ───────────────────────────────────────────────────── */
 .dev-card {
   border-color: rgba(239, 68, 68, 0.38);
@@ -578,6 +591,29 @@ input.input-err {
   color: #ff9d52;
   background: rgba(242, 116, 31, 0.05);
   border-bottom: 1px solid rgba(242, 116, 31, 0.22);
+}
+
+.dev-table-wrap {
+  position: relative;
+}
+
+.dev-table {
+  position: relative;
+  z-index: 1;
+}
+
+.dev-table tr[data-dev-row]:hover {
+  background: rgba(255, 255, 255, 0.025);
+}
+
+.dev-links-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+  overflow: visible;
 }
 
 /* ── Progressive Brake Live Curve Background ───────────────────────────── */

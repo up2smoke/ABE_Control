@@ -1657,6 +1657,12 @@
     }
 
     svg.innerHTML = parts.join("");
+    qsa("[data-bit-end]").forEach((el) => {
+      const k = el.getAttribute("data-bit-end");
+      const inp = document.querySelector(`[data-dev-key="${k}"]`);
+      const v = inp ? Math.trunc(Number(inp.value)) : NaN;
+      el.textContent = Number.isFinite(v) ? `\u2013${v + 2}` : "";
+    });
   }
 
   function renderGearKeyValidation(vals = readLispFormValues()) {
@@ -1712,11 +1718,69 @@
     box.textContent = "";
   }
 
+  let activeDevRow = null;
+
+  function renderDevLinks() {
+    const card = $("lispDevCard");
+    const svg = $("devLinksSvg");
+    const wrap = svg?.parentElement;
+    if (!card || !svg || !wrap || card.classList.contains("hidden")) return;
+
+    const wRect = wrap.getBoundingClientRect();
+    const W = wrap.scrollWidth || wRect.width;
+    const H = wrap.scrollHeight || wRect.height;
+    if (W < 200 || H < 50) return;
+
+    svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+
+    // Collect row center Y coordinates
+    const rows = new Map();
+    qsa("tr[data-dev-row]", wrap).forEach((tr) => {
+      const id = tr.getAttribute("data-dev-row");
+      const r = tr.getBoundingClientRect();
+      const y = (r.top - wRect.top) + r.height / 2;
+      rows.set(id, { id, y });
+    });
+
+    const parts = [];
+    const hasHover = Boolean(activeDevRow);
+
+    // Functional logic links (curved dashed arcs on right edge)
+    const logicLinks = [
+      { from: "lbtn", to: "light", color: "#fbbf24" },
+      { from: "p12", to: "dual", color: "#38bdf8" },
+      { from: "p11", to: "brake", color: "#22c55e" },
+    ];
+    const logicBaseX = W - 20;
+    logicLinks.forEach((lk, li) => {
+      const a = rows.get(lk.from), b = rows.get(lk.to);
+      if (!a || !b) return;
+      const isHot = hasHover && (activeDevRow === lk.from || activeDevRow === lk.to);
+      const op = !hasHover ? 0.42 : (isHot ? 0.95 : 0.12);
+      const sw = isHot ? 2.4 : 1.5;
+      const xEdge = logicBaseX - li * 18;
+      const xCtrl = xEdge - 26;
+      const d = `M ${xEdge} ${a.y.toFixed(1)} C ${xCtrl} ${a.y.toFixed(1)}, ${xCtrl} ${b.y.toFixed(1)}, ${xEdge} ${b.y.toFixed(1)}`;
+      parts.push(`<path d="${d}" fill="none" stroke="${lk.color}" stroke-width="${sw}" stroke-opacity="${op}" stroke-dasharray="4 3"/>`);
+      parts.push(`<circle cx="${xEdge}" cy="${a.y.toFixed(1)}" r="${isHot ? 3.5 : 2.6}" fill="${lk.color}" fill-opacity="${Math.min(1, op + 0.3)}"/>`);
+      parts.push(`<circle cx="${xEdge}" cy="${b.y.toFixed(1)}" r="${isHot ? 3.5 : 2.6}" fill="${lk.color}" fill-opacity="${Math.min(1, op + 0.3)}"/>`);
+    });
+
+    svg.innerHTML = parts.join("");
+    qsa("[data-bit-end]").forEach((el) => {
+      const k = el.getAttribute("data-bit-end");
+      const inp = document.querySelector(`[data-dev-key="${k}"]`);
+      const v = inp ? Math.trunc(Number(inp.value)) : NaN;
+      el.textContent = Number.isFinite(v) ? `\u2013${v + 2}` : "";
+    });
+  }
+
   function refreshLispPreview() {
     syncSingleMotorUi();
     updateRangeVisuals();
     renderProfileSplits();
     renderGearKeyValidation();
+    renderDevLinks();
     const brakeCard = $("lispBrakeCard");
     const brakeToggle = document.querySelector('[data-lisp-bool="prog_brake_enable"]');
     if (brakeCard && brakeToggle) {
@@ -1967,6 +2031,7 @@
           if (willShow) {
             activateTab("lisp");
             devCard.scrollIntoView({ behavior: "smooth", block: "nearest" });
+            requestAnimationFrame(renderDevLinks);
             showToast(lang === "de" ? "Dev-Kachel freigeschaltet" : "Dev card unlocked", "ok");
           }
         }
@@ -1976,6 +2041,12 @@
     if (devClose && devCard) {
       devClose.addEventListener("click", () => devCard.classList.add("hidden"));
     }
+    qsa("#lispDevCard tr[data-dev-row]").forEach((tr) => {
+      const id = tr.getAttribute("data-dev-row");
+      tr.addEventListener("mouseenter", () => { activeDevRow = id; renderDevLinks(); });
+      tr.addEventListener("mouseleave", () => { activeDevRow = null; renderDevLinks(); });
+    });
+    window.addEventListener("resize", renderDevLinks);
     const dualToggle = $("lispDualToggle");
     if (dualToggle) {
       dualToggle.addEventListener("change", refreshLispPreview);
