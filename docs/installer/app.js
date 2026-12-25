@@ -180,39 +180,54 @@
       console_title: "USB Serial Konsole",
       btn_send: "Senden",
       lisp_btn_fetch: "Von GitHub laden (h11_VsettLisp_M0D)",
+      lisp_btn_local: "Lokale .lisp öffnen",
       lisp_not_loaded: "Noch nicht geladen",
       lisp_btn_download: ".lisp herunterladen",
       lisp_prof_title: "Fahrprofile (Normal &amp; S-Mode)",
-      lisp_prof_desc: "Skaliert Master (P12) &amp; CAN-Slave (P11) dynamisch vom Basis-Motorstrom. Benötigt VESC Firmware v7.",
+      lisp_prof_desc: "Getrennter Motorstrom für Heck/Master &amp; Front/Slave, live per <code>P12</code> umschaltbar. Benötigt VESC Firmware v7.",
       lisp_col_gear: "Gang",
-      lisp_col_n_spd: "Normal km/h",
-      lisp_col_n_cur: "Normal Strom (A)",
-      lisp_col_s_spd: "S-Mode km/h",
-      lisp_col_s_cur: "S-Mode Strom (A)",
+      lisp_col_kmh: "Max km/h",
+      lisp_col_rear: "Rear / Master (A)",
+      lisp_col_front: "Front / Slave (A)",
+      lisp_col_split: "Verhältnis (R / F)",
+      lisp_normal_sub: "Standard / Straßenbetrieb",
+      lisp_smode_sub: "Offener Modus (Police Mode geschützt)",
       lisp_gear_1: "Gang 1",
       lisp_gear_2: "Gang 2",
       lisp_gear_3: "Gang 3",
+      lisp_gear_s1: "S-Gang 1",
+      lisp_gear_s2: "S-Gang 2",
+      lisp_gear_s3: "S-Gang 3",
       lisp_fallback_tag: "(Fallback)",
+      lisp_brake_title: "Progressive Reed-E-Bremse (<code>P11</code>)",
+      lisp_brake_desc: "Sanft ansteigende E-Bremse, im Display über <code>P11</code> (Stufe 1–5, 0 = Aus) wählbar.",
+      lisp_prog_brake: "Progressive E-Bremse (<code>P11</code>)",
+      lisp_brake_min: "Start-Bremskraft beim Antippen",
+      lisp_col_p11: "Display P11",
+      lisp_col_bmax: "Max. Bremskraft",
+      lisp_col_bramp: "Anstiegszeit",
+      lisp_col_bexp: "Kurve (Exponent)",
+      lisp_p11_0: "P11 = 0 (Aus)",
+      lisp_p11_1: "P11 = 1 (Very Soft)",
+      lisp_p11_2: "P11 = 2 (Soft)",
+      lisp_p11_3: "P11 = 3 (Medium)",
+      lisp_p11_4: "P11 = 4 (Strong)",
+      lisp_p11_5: "P11 = 5 (Sport / Max)",
       lisp_can_title: "CAN-Slave &amp; Rad-/Motor-Parameter",
-      lisp_can_desc: "Mehrere Slave-IDs per Leerzeichen trennen (z. B. <code>49 50</code>). p06/p07 dienen als Startwerte bis zum ersten Display-Paket.",
+      lisp_can_desc: "CAN-ID des Front-VESC (auch für Slave-Temp <code>E07</code>/<code>E09</code>). <code>p06</code>/<code>p07</code> dienen als Startwerte bis zum ersten Display-Paket.",
       lisp_p06: "Raddurchmesser Zoll (p06)",
       lisp_p07: "Magnetanzahl (p07)",
-      lisp_smode_title: "S-Mode &amp; ADC-Erkennung",
+      lisp_smode_title: "Police Mode, S-Mode &amp; ADC",
       lisp_smode_desc: "Gang-Sequenz + Licht-Taste AN aktiviert S-Mode; Gas + Bremse halten beendet ihn.",
       lisp_gearkey: "Gang-Kombo (<code>gear-key</code>)",
       lisp_adc_thr: "ADC-Schwelle V (<code>adc-threshold</code>)",
       lisp_adc_exit: "Exit Haltezeit s (<code>adc-hold-exit-time</code>)",
       lisp_adc2_al: "Bremse ADC2 Active-Low (<code>adc2-active-low</code>)",
-      lisp_temp_title: "Temperatur-Warnungen (Display)",
-      lisp_temp_desc: "Schwellwerte für die Fehler-Icons <code>E09</code> (MOSFET) und <code>E07</code> (Motor) am Display.",
-      lisp_fet: "FET Temp-Limit °C (E09)",
-      lisp_mot: "Motor Temp-Limit °C (E07)",
-      lisp_misc_title: "Sound, ABE-Telemetrie &amp; Debug",
-      lisp_misc_desc: "Motor-Töne (<code>foc-beep</code>), Speedbar-Telemetrie für ABE Control und Lisp-Konsole.",
-      lisp_boot_snd: "<code>boot_sound</code> (Kim Possible)",
-      lisp_unl_snd: "S-Mode <code>unlock_sound</code> (Audi)",
-      lisp_spd_can: "<code>send_speed_can</code> (Speedbar)",
-      lisp_dbg: "Lisp-Konsole Debug (<code>debug</code>)",
+      lisp_misc_title: "Optionen, Sound &amp; Telemetrie",
+      lisp_misc_desc: "Progressive E-Bremse (<code>P11</code>), Motor-Töne und Speedbar-Telemetrie für ABE Control.",
+      lisp_boot_snd: "Boot-Sound (Kim Possible)",
+      lisp_unl_snd: "S-Mode Unlock-Sound",
+      lisp_spd_can: "ABE Speedbar-Telemetrie",
       lisp_prev_title: "Vorschau: User-Settings-Block",
       lisp_prev_desc: "Es werden nur die <code>(define ...)</code>-Werte im oberen Block ersetzt; die komplette interne Logik darunter bleibt unverändert.",
     },
@@ -290,39 +305,54 @@
       console_title: "USB Serial Console",
       btn_send: "Send",
       lisp_btn_fetch: "Load from GitHub (h11_VsettLisp_M0D)",
+      lisp_btn_local: "Open local .lisp",
       lisp_not_loaded: "Not loaded yet",
       lisp_btn_download: "Download .lisp",
       lisp_prof_title: "Riding Profiles (Normal &amp; S-Mode)",
-      lisp_prof_desc: "Dynamically scales Master (P12) &amp; CAN Slave (P11) from base motor current. Requires VESC Firmware v7.",
+      lisp_prof_desc: "Independent motor currents for Rear/Master &amp; Front/Slave, live-switchable via <code>P12</code>. Requires VESC Firmware v7.",
       lisp_col_gear: "Gear",
-      lisp_col_n_spd: "Normal km/h",
-      lisp_col_n_cur: "Normal Current (A)",
-      lisp_col_s_spd: "S-Mode km/h",
-      lisp_col_s_cur: "S-Mode Current (A)",
+      lisp_col_kmh: "Max km/h",
+      lisp_col_rear: "Rear / Master (A)",
+      lisp_col_front: "Front / Slave (A)",
+      lisp_col_split: "Split (R / F)",
+      lisp_normal_sub: "Standard / Street mode",
+      lisp_smode_sub: "Unlocked mode (Police Mode protected)",
       lisp_gear_1: "Gear 1",
       lisp_gear_2: "Gear 2",
       lisp_gear_3: "Gear 3",
+      lisp_gear_s1: "S-Gear 1",
+      lisp_gear_s2: "S-Gear 2",
+      lisp_gear_s3: "S-Gear 3",
       lisp_fallback_tag: "(Fallback)",
+      lisp_brake_title: "Progressive Reed E-Brake (<code>P11</code>)",
+      lisp_brake_desc: "Smooth progressive E-brake, selectable on the display via <code>P11</code> (levels 1–5, 0 = Off).",
+      lisp_prog_brake: "Progressive E-Brake (<code>P11</code>)",
+      lisp_brake_min: "Initial Brake Force on Tap",
+      lisp_col_p11: "Display P11",
+      lisp_col_bmax: "Max Brake Force",
+      lisp_col_bramp: "Ramp Time",
+      lisp_col_bexp: "Curve (Exponent)",
+      lisp_p11_0: "P11 = 0 (Off)",
+      lisp_p11_1: "P11 = 1 (Very Soft)",
+      lisp_p11_2: "P11 = 2 (Soft)",
+      lisp_p11_3: "P11 = 3 (Medium)",
+      lisp_p11_4: "P11 = 4 (Strong)",
+      lisp_p11_5: "P11 = 5 (Sport / Max)",
       lisp_can_title: "CAN Slave &amp; Wheel / Motor Parameters",
-      lisp_can_desc: "Separate multiple slave IDs with spaces (e.g. <code>49 50</code>). p06/p07 act as initial values until the first display frame.",
+      lisp_can_desc: "CAN ID of the front VESC (also used for slave temps <code>E07</code>/<code>E09</code>). <code>p06</code>/<code>p07</code> act as initial values until the first display frame.",
       lisp_p06: "Wheel Diameter in (p06)",
       lisp_p07: "Magnet Count (p07)",
-      lisp_smode_title: "S-Mode &amp; ADC Detection",
+      lisp_smode_title: "Police Mode, S-Mode &amp; ADC",
       lisp_smode_desc: "Gear combo + light button ON activates S-mode; hold throttle + brake to exit.",
       lisp_gearkey: "Gear Combo (<code>gear-key</code>)",
       lisp_adc_thr: "ADC Threshold V (<code>adc-threshold</code>)",
       lisp_adc_exit: "Exit Hold Time s (<code>adc-hold-exit-time</code>)",
       lisp_adc2_al: "Brake ADC2 Active-Low (<code>adc2-active-low</code>)",
-      lisp_temp_title: "Temperature Warnings (Display)",
-      lisp_temp_desc: "Thresholds for display warning icons <code>E09</code> (MOSFET) and <code>E07</code> (Motor).",
-      lisp_fet: "FET Temp Limit °C (E09)",
-      lisp_mot: "Motor Temp Limit °C (E07)",
-      lisp_misc_title: "Sound, ABE Telemetry &amp; Debug",
-      lisp_misc_desc: "Motor tones (<code>foc-beep</code>), Speedbar telemetry for ABE Control, and Lisp console.",
-      lisp_boot_snd: "<code>boot_sound</code> (Kim Possible)",
-      lisp_unl_snd: "S-Mode <code>unlock_sound</code> (Audi)",
-      lisp_spd_can: "<code>send_speed_can</code> (Speedbar)",
-      lisp_dbg: "Lisp Console Debug (<code>debug</code>)",
+      lisp_misc_title: "Options, Sound &amp; Telemetry",
+      lisp_misc_desc: "Progressive E-brake (<code>P11</code>), motor tones, and Speedbar telemetry for ABE Control.",
+      lisp_boot_snd: "Boot Sound (Kim Possible)",
+      lisp_unl_snd: "S-Mode Unlock Sound",
+      lisp_spd_can: "ABE Speedbar Telemetry",
       lisp_prev_title: "Preview: User Settings Block",
       lisp_prev_desc: "Only the <code>(define ...)</code> values in the top block are replaced; all internal logic below remains untouched.",
     },
@@ -341,8 +371,10 @@
 
   const LISP_RAW_URL = "https://raw.githubusercontent.com/up2smoke/h11_VsettLisp_M0D/main/Vsett_lisp_M0D.lisp";
   let lispSourceText = "";
+  let lispSourceLabel = "GitHub";
   let lispVersionTag = "";
   let lispFetching = false;
+  let activeBrakeP11 = null;
 
   const $ = (id) => document.getElementById(id);
   const qsa = (sel) => Array.from(document.querySelectorAll(sel));
@@ -953,13 +985,13 @@
 
     const pill = $("lispSourcePill");
     if (lispFetching) {
-      pill.className = "pill warn";
+      pill.className = "pill pill-link warn";
       pill.textContent = lang === "de" ? "Lade aus GitHub…" : "Loading from GitHub…";
     } else if (loaded) {
-      pill.className = "pill ok";
-      pill.textContent = lispVersionTag ? `GitHub (${lispVersionTag})` : "GitHub";
+      pill.className = "pill pill-link ok";
+      pill.textContent = lispVersionTag ? `${lispSourceLabel} (${lispVersionTag})` : lispSourceLabel;
     } else {
-      pill.className = "pill";
+      pill.className = "pill pill-link";
       pill.textContent = I18N[lang].lisp_not_loaded;
     }
   }
@@ -969,7 +1001,7 @@
     const defines = new Map();
     let verTag = "";
     for (let i = 0; i < Math.min(lines.length, 6); i++) {
-      const vm = lines[i].match(/;;;(v[^;]+);;;/i);
+      const vm = lines[i].match(/^;;;\s*(v[^\r\n;]+)/i);
       if (vm) { verTag = vm[1].trim(); break; }
     }
     for (const l of lines) {
@@ -979,8 +1011,8 @@
 
     lispVersionTag = verTag;
 
-    qsa("[data-lisp-prof]").forEach((el) => {
-      const key = el.getAttribute("data-lisp-prof");
+    qsa("[data-lisp-arr]").forEach((el) => {
+      const key = el.getAttribute("data-lisp-arr");
       const idx = Number(el.getAttribute("data-lisp-idx"));
       const raw = defines.get(key) || "";
       const nums = raw.match(/-?\d+/g) || [];
@@ -991,7 +1023,7 @@
       const key = el.getAttribute("data-lisp-key");
       const raw = defines.get(key);
       if (raw === undefined) { el.value = ""; return; }
-      if (key === "can_slave_id_list" || key === "gear-key") {
+      if (key === "gear-key") {
         const nums = raw.match(/-?\d+/g) || [];
         el.value = nums.join(" ");
       } else {
@@ -1011,20 +1043,24 @@
 
   function readLispFormValues() {
     const vals = {};
-    const profMap = new Map();
-    qsa("[data-lisp-prof]").forEach((el) => {
-      const key = el.getAttribute("data-lisp-prof");
+    const arrMap = new Map();
+    qsa("[data-lisp-arr]").forEach((el) => {
+      const key = el.getAttribute("data-lisp-arr");
       const idx = Number(el.getAttribute("data-lisp-idx"));
-      if (!profMap.has(key)) profMap.set(key, [0, 0]);
-      profMap.get(key)[idx] = Number(el.value.trim());
+      if (!arrMap.has(key)) arrMap.set(key, []);
+      const raw = el.value.trim();
+      arrMap.get(key)[idx] = raw === "" ? NaN : Number(raw);
     });
-    for (const [k, pair] of profMap.entries()) {
-      vals[k] = pair;
+    for (const [k, arr] of arrMap.entries()) {
+      if (k === "brake-max-arr" || k === "brake-ramp-arr" || k === "brake-exp-arr") {
+        arr[0] = 0;
+      }
+      vals[k] = arr;
     }
 
     qsa("[data-lisp-key]").forEach((el) => {
       const key = el.getAttribute("data-lisp-key");
-      if (key === "can_slave_id_list" || key === "gear-key") {
+      if (key === "gear-key") {
         vals[key] = el.value.trim();
       } else {
         const raw = el.value.trim();
@@ -1039,18 +1075,36 @@
   }
 
   function validateLispForm(vals) {
-    const profKeys = ["profile_1", "profile_2", "profile_3", "profile_S1", "profile_S2", "profile_S3"];
-    for (const k of profKeys) {
-      const [spd, cur] = vals[k] || [];
-      if (!Number.isFinite(spd) || spd < 1 || !Number.isFinite(cur) || cur < 1) {
-        return `${k}: ${lang === "de" ? "Geschwindigkeit und Strom müssen >= 1 sein." : "Speed and current must be >= 1."}`;
+    const checkArr = (key, min, max, minFromIdx1 = min) => {
+      const arr = vals[key];
+      if (!Array.isArray(arr) || arr.length !== 6) return `${key}: 6 values expected.`;
+      for (let i = 0; i < 6; i++) {
+        const lo = i === 0 ? min : minFromIdx1;
+        if (!Number.isInteger(arr[i]) || arr[i] < lo || arr[i] > max) {
+          return `${key}[${i}]: ${lang === "de" ? `Ganzzahl ${lo}–${max} erforderlich.` : `Integer ${lo}–${max} required.`}`;
+        }
       }
-    }
-    const ids = (vals.can_slave_id_list || "").split(/[\s,;]+/).filter(Boolean).map(Number);
-    if (ids.length === 0 || ids.some((n) => !Number.isInteger(n) || n < 0 || n > 254)) {
+      return null;
+    };
+
+    const arrErr =
+      checkArr("prof-kmh", 1, 255) ||
+      checkArr("prof-rear", 0, 255) ||
+      checkArr("prof-front", 0, 255) ||
+      checkArr("brake-max-arr", 0, 100) ||
+      checkArr("brake-ramp-arr", 0, 255, 1) ||
+      checkArr("brake-exp-arr", 0, 255, 1);
+    if (arrErr) return arrErr;
+
+    if (!Number.isInteger(vals["slave-id"]) || vals["slave-id"] < 0 || vals["slave-id"] > 254) {
       return lang === "de"
-        ? "can_slave_id_list: Mindestens eine gültige CAN-ID (0–254) angeben."
-        : "can_slave_id_list: Enter at least one valid CAN ID (0–254).";
+        ? "slave-id: Gültige CAN-ID (0–254) angeben."
+        : "slave-id: Enter a valid CAN ID (0–254).";
+    }
+    if (!Number.isFinite(vals["brake-min-frac"]) || vals["brake-min-frac"] < 0 || vals["brake-min-frac"] > 1) {
+      return lang === "de"
+        ? "brake-min-frac: Wert zwischen 0.00 und 1.00 angeben."
+        : "brake-min-frac: Enter a value between 0.00 and 1.00.";
     }
     const gears = (vals["gear-key"] || "").split(/[\s,;]+/).filter(Boolean).map(Number);
     if (gears.length === 0 || gears.some((n) => !Number.isInteger(n) || n < 1 || n > 3)) {
@@ -1058,7 +1112,7 @@
         ? "gear-key: Gültige Gänge 1–3 durch Leerzeichen getrennt angeben."
         : "gear-key: Enter valid gears 1–3 separated by spaces.";
     }
-    for (const k of ["p06", "p07", "adc-threshold", "adc-hold-exit-time", "fet-temp-limit", "motor-temp-limit"]) {
+    for (const k of ["p06", "p07", "adc-threshold", "adc-hold-exit-time"]) {
       if (!Number.isFinite(vals[k]) || vals[k] <= 0) {
         return `${k}: ${lang === "de" ? "Muss größer als 0 sein." : "Must be greater than 0."}`;
       }
@@ -1068,22 +1122,18 @@
 
   function formatLispReplacement(key, val) {
     if (Array.isArray(val)) {
-      return `(list ${Math.trunc(val[0])} ${Math.trunc(val[1])})`;
-    }
-    if (key === "can_slave_id_list") {
-      const nums = val.split(/[\s,;]+/).filter(Boolean).map((x) => Math.trunc(Number(x)));
-      return `(list ${nums.join(" ")})`;
+      return `[${val.map((n) => Math.trunc(n)).join(" ")}]`;
     }
     if (key === "gear-key") {
       const nums = val.split(/[\s,;]+/).filter(Boolean).map((x) => Math.trunc(Number(x)));
       return `[${nums.join(" ")}]`;
     }
-    if (key === "fet-temp-limit" || key === "motor-temp-limit") {
+    if (key === "fet-temp-limit") {
       return Number.isInteger(val) ? val.toFixed(1) : String(val);
     }
-    if (key === "p06" || key === "p07" ||
-        key === "adc2-active-low" || key === "boot_sound" || key === "unlock_sound" ||
-        key === "send_speed_can" || key === "debug") {
+    if (key === "slave-id" || key === "p06" || key === "p07" ||
+        key === "adc2-active-low" || key === "prog_brake_enable" ||
+        key === "boot_sound" || key === "unlock_sound" || key === "send_speed_can") {
       return String(Math.trunc(val));
     }
     return String(val);
@@ -1104,7 +1154,161 @@
     return { error: null, text: outLines.join(eol) };
   }
 
+  function updateRangeVisuals() {
+    qsa("input[type='range'].ui-range").forEach((el) => {
+      const min = Number(el.min || 0);
+      const max = Number(el.max || 100);
+      const val = Number(el.value || 0);
+      const pct = max > min ? Math.max(0, Math.min(100, ((val - min) / (max - min)) * 100)) : 0;
+      el.style.setProperty("--pct", `${pct.toFixed(1)}%`);
+
+      const fmt = el.getAttribute("data-fmt");
+      let txt = String(val);
+      if (fmt === "pct") txt = `${Math.round(val)} %`;
+      else if (fmt === "frac") txt = `${Math.round(val * 100)} %`;
+      else if (fmt === "sec") txt = `${(val / 100).toFixed(2)} s`;
+      else if (fmt === "exp") txt = (val / 10).toFixed(1);
+
+      const cell = el.closest(".range-cell");
+      const out = cell ? cell.querySelector(".range-val") : document.querySelector(`[data-val-for="${el.getAttribute("data-lisp-key")}"]`);
+      if (out) out.textContent = txt;
+    });
+  }
+
+  function renderProfileSplits(vals = readLispFormValues()) {
+    const rear = vals["prof-rear"] || [];
+    const front = vals["prof-front"] || [];
+    qsa("tr.prof-row[data-prof-idx]").forEach((tr) => {
+      const idx = Number(tr.getAttribute("data-prof-idx"));
+      const r = Math.max(0, Number(rear[idx]) || 0);
+      const f = Math.max(0, Number(front[idx]) || 0);
+      const tot = r + f;
+      const lbl = tr.querySelector(`[data-split-lbl="${idx}"]`);
+      if (tot <= 0) {
+        tr.style.setProperty("--r-pct", "0%");
+        if (lbl) lbl.textContent = "0 A";
+        return;
+      }
+      const rPct = Math.round((r / tot) * 100);
+      const fPct = 100 - rPct;
+      tr.style.setProperty("--r-pct", `${rPct}%`);
+      if (lbl) {
+        lbl.innerHTML = `<span class="r">${rPct}% R</span> / <span class="f">${fPct}% F</span> &middot; &Sigma; ${Math.round(tot)} A`;
+      }
+    });
+  }
+
+  function renderBrakeCurveBg(vals = readLispFormValues()) {
+    const svg = $("brakeCurveBg");
+    if (!svg) return;
+    const maxArr = vals["brake-max-arr"] || [0, 45, 65, 80, 100, 100];
+    const rampArr = vals["brake-ramp-arr"] || [0, 100, 85, 70, 55, 35];
+    const expArr = vals["brake-exp-arr"] || [0, 25, 22, 20, 18, 14];
+    const minFracRaw = Number(vals["brake-min-frac"]);
+    const minFrac = Number.isFinite(minFracRaw) ? Math.max(0, Math.min(1, minFracRaw)) : 0.12;
+
+    const W = 1000, H = 360;
+    const padL = 16, padR = 46, padT = 84, padB = 22;
+    const plotW = W - padL - padR;
+    const plotH = H - padT - padB;
+
+    let maxRampSec = 1.0;
+    for (let i = 1; i <= 5; i++) {
+      const r = Number(rampArr[i]);
+      if (Number.isFinite(r) && r / 100 > maxRampSec) maxRampSec = r / 100;
+    }
+    const tMax = Math.max(1.15, maxRampSec * 1.15);
+
+    const parts = [
+      `<defs>
+        <linearGradient id="brakeFillActive" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#f2741f" stop-opacity="0.28"/>
+          <stop offset="100%" stop-color="#f2741f" stop-opacity="0.0"/>
+        </linearGradient>
+        <linearGradient id="brakeFillSoft" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#f2741f" stop-opacity="0.09"/>
+          <stop offset="100%" stop-color="#f2741f" stop-opacity="0.0"/>
+        </linearGradient>
+      </defs>`,
+    ];
+
+    // Subtle horizontal grid lines & % scale (0%, 25%, 50%, 75%, 100%)
+    for (const pct of [0, 0.25, 0.5, 0.75, 1.0]) {
+      const y = (padT + (1 - pct) * plotH).toFixed(1);
+      parts.push(`<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="rgba(255,255,255,0.05)" stroke-width="1" stroke-dasharray="4 6"/>`);
+      parts.push(`<text x="${W - padR + 6}" y="${(Number(y) + 3.5).toFixed(1)}" fill="rgba(255,255,255,0.28)" font-size="10" font-family="ui-monospace, monospace">${Math.round(pct * 100)}%</text>`);
+    }
+
+    // Subtle time axis ticks at bottom (0.0s, 0.5s, 1.0s, ...)
+    for (let t = 0; t <= tMax + 0.001; t += 0.5) {
+      const x = (padL + (t / tMax) * plotW).toFixed(1);
+      parts.push(`<text x="${x}" y="${H - 5}" fill="rgba(255,255,255,0.24)" font-size="10" font-family="ui-monospace, monospace" text-anchor="${t === 0 ? "start" : "middle"}">${t.toFixed(1)}s</text>`);
+    }
+
+    // Initial bite (Start-Bremskraft) reference line
+    if (minFrac > 0) {
+      const sy = (padT + (1 - minFrac) * plotH).toFixed(1);
+      parts.push(`<line x1="${padL}" y1="${sy}" x2="${W - padR}" y2="${sy}" stroke="rgba(242, 116, 31, 0.35)" stroke-width="1" stroke-dasharray="2 4"/>`);
+      parts.push(`<text x="${padL + 4}" y="${(Number(sy) - 4).toFixed(1)}" fill="rgba(242, 116, 31, 0.7)" font-size="10" font-weight="700" font-family="ui-monospace, monospace">Start ${Math.round(minFrac * 100)}%</text>`);
+    }
+
+    const order = [1, 2, 3, 4, 5];
+    if (activeBrakeP11 >= 1 && activeBrakeP11 <= 5) {
+      order.sort((a, b) => (a === activeBrakeP11 ? 1 : b === activeBrakeP11 ? -1 : a - b));
+    }
+
+    const STEPS = 64;
+    for (const p11 of order) {
+      const mf = Math.max(0, Math.min(100, Number(maxArr[p11]) || 0)) / 100;
+      const rs = Math.max(0.01, (Number(rampArr[p11]) || 1) / 100);
+      const ev = Math.max(0.1, (Number(expArr[p11]) || 10) / 10);
+      const sf = Math.min(minFrac, mf);
+
+      const pts = [];
+      for (let s = 0; s <= STEPS; s++) {
+        const t = (s / STEPS) * tMax;
+        const p = Math.min(1, t / rs);
+        const fr = sf + (mf - sf) * Math.pow(p, ev);
+        const x = padL + (t / tMax) * plotW;
+        const y = padT + (1 - fr) * plotH;
+        pts.push(`${x.toFixed(1)},${y.toFixed(1)}`);
+      }
+
+      const isActive = activeBrakeP11 === p11;
+      const hasFocus = activeBrakeP11 >= 1 && activeBrakeP11 <= 5;
+      const stroke = isActive
+        ? "rgba(242, 116, 31, 0.85)"
+        : hasFocus
+          ? "rgba(242, 116, 31, 0.14)"
+          : `rgba(242, 116, 31, ${(0.14 + p11 * 0.06).toFixed(2)})`;
+      const strokeW = isActive ? 3.2 : 1.8;
+
+      if (isActive || (!hasFocus && p11 === 5)) {
+        const areaPts = `${padL.toFixed(1)},${(padT + plotH).toFixed(1)} ${pts.join(" ")} ${(padL + plotW).toFixed(1)},${(padT + plotH).toFixed(1)}`;
+        parts.push(`<polygon points="${areaPts}" fill="url(#${isActive ? "brakeFillActive" : "brakeFillSoft"})"/>`);
+      }
+
+      parts.push(`<polyline points="${pts.join(" ")}" fill="none" stroke="${stroke}" stroke-width="${strokeW}" stroke-linecap="round" stroke-linejoin="round"/>`);
+
+      if (isActive) {
+        const rx = padL + (Math.min(rs, tMax) / tMax) * plotW;
+        const ry = padT + (1 - mf) * plotH;
+        parts.push(`<circle cx="${rx.toFixed(1)}" cy="${ry.toFixed(1)}" r="5" fill="#f2741f" stroke="#0a0a0b" stroke-width="2"/>`);
+      }
+    }
+
+    svg.innerHTML = parts.join("");
+  }
+
   function refreshLispPreview() {
+    updateRangeVisuals();
+    renderProfileSplits();
+    const brakeCard = $("lispBrakeCard");
+    const brakeToggle = document.querySelector('[data-lisp-bool="prog_brake_enable"]');
+    if (brakeCard && brakeToggle) {
+      brakeCard.classList.toggle("card-dim", !brakeToggle.checked);
+    }
+    renderBrakeCurveBg();
     const pre = $("lispPreview");
     if (!pre) return;
     if (!lispSourceText) {
@@ -1117,12 +1321,8 @@
       return;
     }
     const lines = res.text.split(/\r?\n/);
-    const cutIdx = lines.findIndex((l) => /Stuff below this line/i.test(l));
+    const cutIdx = lines.findIndex((l) => /^;;;\s*Internals\b|Stuff below this line/i.test(l));
     const head = lines.slice(0, cutIdx > 0 ? cutIdx + 1 : 80);
-    const dbgLine = lines.find((l) => /^\s*\(define\s+debug\s+/.test(l));
-    if (dbgLine && !head.includes(dbgLine)) {
-      head.push("", "; ...", dbgLine);
-    }
     pre.textContent = head.join("\n");
   }
 
@@ -1134,6 +1334,7 @@
       if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
       const text = await resp.text();
       lispSourceText = text;
+      lispSourceLabel = "GitHub";
       lispFetching = false;
       parseLispToForm(text);
       if (!silent) {
@@ -1149,6 +1350,20 @@
         );
       }
     }
+  }
+
+  function loadLispFromFile(file) {
+    const readerFile = new FileReader();
+    readerFile.onload = () => {
+      lispSourceText = String(readerFile.result || "");
+      lispSourceLabel = file.name || "Local";
+      parseLispToForm(lispSourceText);
+      showToast(
+        lang === "de" ? `${lispSourceLabel} geladen` : `Loaded ${lispSourceLabel}`,
+        "ok"
+      );
+    };
+    readerFile.readAsText(file);
   }
 
   function downloadLispScript() {
@@ -1182,17 +1397,41 @@
       })
       .catch(() => {});
 
-    // Tabs
+    // Tabs + URL hash / ?tab= deep-linking (#install, #config, #diag, #lisp)
+    const VALID_TABS = new Set(["install", "config", "diag", "lisp"]);
+    function activateTab(target, updateUrl = true) {
+      if (!VALID_TABS.has(target)) return;
+      qsa(".tab-btn").forEach((b) => b.classList.toggle("active", b.getAttribute("data-tab") === target));
+      qsa(".tab-panel").forEach((p) => p.classList.toggle("active", p.id === `tab-${target}`));
+      if (updateUrl && location.hash !== `#${target}`) {
+        history.replaceState(null, "", `#${target}`);
+      }
+      if (target === "lisp" && !lispSourceText && !lispFetching) {
+        fetchLispFromGithub(false);
+      }
+    }
+
     qsa(".tab-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
-        const target = btn.getAttribute("data-tab");
-        qsa(".tab-btn").forEach((b) => b.classList.toggle("active", b === btn));
-        qsa(".tab-panel").forEach((p) => p.classList.toggle("active", p.id === `tab-${target}`));
-        if (target === "lisp" && !lispSourceText && !lispFetching) {
-          fetchLispFromGithub(false);
-        }
+        activateTab(btn.getAttribute("data-tab"), true);
       });
     });
+
+    const getTabFromUrl = () => {
+      const q = new URLSearchParams(location.search).get("tab");
+      const h = location.hash.replace(/^#/, "").toLowerCase();
+      if (VALID_TABS.has(h)) return h;
+      if (q && VALID_TABS.has(q.toLowerCase())) return q.toLowerCase();
+      return null;
+    };
+
+    window.addEventListener("hashchange", () => {
+      const t = getTabFromUrl();
+      if (t) activateTab(t, false);
+    });
+
+    const initialTab = getTabFromUrl();
+    if (initialTab) activateTab(initialTab, false);
 
     // Disconnect USB config session automatically when user starts ESP Web Tools flash
     const installer = $("espInstaller");
@@ -1263,11 +1502,35 @@
     });
 
     $("btnLispFetch").addEventListener("click", () => fetchLispFromGithub(false));
+    $("btnLispLocal").addEventListener("click", () => $("lispFile").click());
+    $("lispFile").addEventListener("change", (ev) => {
+      const f = ev.target.files && ev.target.files[0];
+      if (f) loadLispFromFile(f);
+      ev.target.value = "";
+    });
     $("btnLispDownload").addEventListener("click", downloadLispScript);
-    qsa("[data-lisp-prof], [data-lisp-key], [data-lisp-bool]").forEach((el) => {
+    qsa("[data-lisp-arr], [data-lisp-key], [data-lisp-bool]").forEach((el) => {
       el.addEventListener("input", refreshLispPreview);
       el.addEventListener("change", refreshLispPreview);
     });
+    qsa("#lispBrakeCard tbody tr[data-p11]").forEach((tr) => {
+      const idx = Number(tr.getAttribute("data-p11"));
+      tr.addEventListener("mouseenter", () => { activeBrakeP11 = idx; renderBrakeCurveBg(); });
+      tr.addEventListener("focusin", () => { activeBrakeP11 = idx; renderBrakeCurveBg(); });
+    });
+    const brakeCardEl = $("lispBrakeCard");
+    if (brakeCardEl) {
+      brakeCardEl.addEventListener("mouseleave", () => { activeBrakeP11 = null; renderBrakeCurveBg(); });
+      brakeCardEl.addEventListener("focusout", (ev) => {
+        if (!brakeCardEl.contains(ev.relatedTarget)) {
+          activeBrakeP11 = null;
+          renderBrakeCurveBg();
+        }
+      });
+    }
+    updateRangeVisuals();
+    renderProfileSplits();
+    renderBrakeCurveBg();
     updateLispUiState();
 
     if ("serial" in navigator) {
