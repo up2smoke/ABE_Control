@@ -220,6 +220,9 @@
       lisp_can_desc: '<span class="smode-hint hint-err">CAN-ID des Front-VESC (auch für Slave-Temp <code class="code-err">E07</code>/<code class="code-err">E09</code>)</span><span class="smode-hint hint-pset">P-Settings <code>P06</code>/<code>P07</code>: Startwerte bis zum ersten Display-Paket</span>',
       lisp_p06: 'Raddurchmesser Zoll (<code>P06</code>)',
       lisp_p07: 'Magnetanzahl (<code>P07</code>)',
+      lisp_e06_lo: '<code class="code-err">E06</code> Cutoff-Puffer',
+      lisp_e06_hi: '<code class="code-err">E06</code> Regen-Puffer',
+      lisp_fet_lim: '<code class="code-err">E09</code> FET-Temp-Limit',
       lisp_smode_title: "Police Mode, S-Mode &amp; ADC",
       lisp_smode_desc: '<span class="smode-hint smode-hint-on">Gang-Sequenz + Licht-Taste AN aktiviert S-Mode</span><span class="smode-hint smode-hint-off">Gas + Bremse halten beendet ihn</span>',
       lisp_gearkey: "Gang-Kombo",
@@ -231,6 +234,7 @@
       lisp_boot_snd: "Boot-Sound (Kim Possible)",
       lisp_unl_snd: "S-Mode Unlock-Sound",
       lisp_spd_can: "ABE Speedbar-Telemetrie",
+      lisp_blink_en: "Display Blinker-Icons (CAN)",
       lisp_prev_title: "Vorschau: User-Settings-Block",
       lisp_prev_desc: "Es werden nur die <code>(define ...)</code>-Werte im oberen Block ersetzt; die komplette interne Logik darunter bleibt unverändert.",
     },
@@ -348,6 +352,9 @@
       lisp_can_desc: '<span class="smode-hint hint-err">CAN ID of the front VESC (also used for slave temps <code class="code-err">E07</code>/<code class="code-err">E09</code>)</span><span class="smode-hint hint-pset">P-Settings <code>P06</code>/<code>P07</code>: initial values until the first display frame</span>',
       lisp_p06: 'Wheel Diameter in (<code>P06</code>)',
       lisp_p07: 'Magnet Count (<code>P07</code>)',
+      lisp_e06_lo: '<code class="code-err">E06</code> Cutoff Buffer',
+      lisp_e06_hi: '<code class="code-err">E06</code> Regen Buffer',
+      lisp_fet_lim: '<code class="code-err">E09</code> FET Temp Limit',
       lisp_smode_title: "Police Mode, S-Mode &amp; ADC",
       lisp_smode_desc: '<span class="smode-hint smode-hint-on">Gear combo + light button ON activates S-mode</span><span class="smode-hint smode-hint-off">Hold throttle + brake to exit</span>',
       lisp_gearkey: "Gear Combo",
@@ -359,6 +366,7 @@
       lisp_boot_snd: "Boot Sound (Kim Possible)",
       lisp_unl_snd: "S-Mode Unlock Sound",
       lisp_spd_can: "ABE Speedbar Telemetry",
+      lisp_blink_en: "Display Blinker Icons (CAN)",
       lisp_prev_title: "Preview: User Settings Block",
       lisp_prev_desc: "Only the <code>(define ...)</code> values in the top block are replaced; all internal logic below remains untouched.",
     },
@@ -1055,11 +1063,216 @@
     qsa("[data-lisp-bool]").forEach((el) => {
       const key = el.getAttribute("data-lisp-bool");
       const raw = defines.get(key);
-      el.checked = raw !== undefined && Number(raw) !== 0;
+      if (raw === undefined && key === "dual_enable") {
+        const sid = Number(defines.get("slave-id"));
+        el.checked = Number.isFinite(sid) ? sid > 0 : true;
+        isSingleMotor = !el.checked;
+      } else {
+        el.checked = raw !== undefined && Number(raw) !== 0;
+        if (key === "dual_enable") isSingleMotor = !el.checked;
+      }
     });
 
+    parseDevProtoToForm(text);
     updateLispUiState();
     refreshLispPreview();
+  }
+
+  let devInitialSnap = null;
+
+  function maskToBit(m) {
+    const n = Number(m);
+    if (!Number.isInteger(n) || n <= 0) return "";
+    return Math.round(Math.log2(n));
+  }
+
+  function readDevSnap() {
+    const snap = {};
+    qsa("[data-dev-key], [data-dev-bit]").forEach((el) => {
+      const k = el.getAttribute("data-dev-key") || el.getAttribute("data-dev-bit");
+      snap[k] = el.value.trim();
+    });
+    return snap;
+  }
+
+  function parseDevProtoToForm(text) {
+    const setDev = (k, v) => {
+      const el = document.querySelector(`[data-dev-key="${k}"]`);
+      if (el && v !== undefined && v !== null) el.value = String(v);
+    };
+    const setBit = (k, mask) => {
+      const el = document.querySelector(`[data-dev-bit="${k}"]`);
+      if (el && mask !== undefined && mask !== null) el.value = String(maskToBit(mask));
+    };
+    const mB3 = text.match(/\(bufset-u8\s+esc-pkt\s+(\d+)\s+b3\)/);
+    const b3Def = mB3 ? mB3[1] : "3";
+    setDev("light-byte", b3Def);
+    setDev("smode-byte", b3Def);
+    setDev("e06-byte", b3Def);
+    setDev("e07-byte", b3Def);
+    setDev("e08-byte", b3Def);
+    setDev("e09-byte", b3Def);
+
+    const mLight = text.match(/\(if\s+\(=\s+last-light\s+1\)\s+\(setq\s+b3\s+\(bitwise-or\s+b3\s+(\d+)\)\)\)/);
+    if (mLight) setBit("light-bit", mLight[1]);
+    const mSmode = text.match(/\(if\s+\(=\s+s-mode\s+1\)\s+\(setq\s+b3\s+\(bitwise-or\s+b3\s+(\d+)\)\)\)/);
+    if (mSmode) setBit("smode-bit", mSmode[1]);
+    const mBrake = text.match(/\(bufset-u8\s+esc-pkt\s+(\d+)\s+\(if\s+\(=\s+a2\s+1\)\s+(\d+)\s+0\)\)/);
+    if (mBrake) { setDev("brake-byte", mBrake[1]); setBit("brake-bit", mBrake[2]); }
+    const mDual = text.match(/\(bufset-u8\s+esc-pkt\s+(\d+)\s+\(if\s+[^\r\n]*p12-raw\s+3\)+\s+(\d+)\s+0\)\)/);
+    if (mDual) { setDev("dual-byte", mDual[1]); setBit("dual-bit", mDual[2]); }
+    const mLbtn = text.match(/\(var\s+lb\s+\(if\s+\(=\s+(\d+)\s+\(bitwise-and\s+\d+\s+\(bufget-u8\s+disp-pkt\s+(\d+)\)\)\)\s+1\s+0\)\)/);
+    if (mLbtn) { setBit("lbtn-bit", mLbtn[1]); setDev("lbtn-byte", mLbtn[2]); }
+    const mE06 = text.match(/^[ \t]+;;\s*E06[^\r\n]*\r?\n(?:[^\r\n]*\r?\n){0,2}[^\r\n]*\(setq\s+b3\s+\(bitwise-or\s+b3\s+(\d+)\)\)/m);
+    if (mE06) setBit("e06-bit", mE06[1]);
+    const mE06Hi = text.match(/\(var\s+vmax\s+\(-\s+\(\*\s+\(conf-get\s+'si-battery-cells\)\s+\(conf-get\s+'bms-vmax-limit-end\)\)\s+([0-9.]+)\)\)/);
+    if (mE06Hi) setDev("e06-high-buf", mE06Hi[1]);
+    const mE06Lo = text.match(/\(\<\s+vin\s+\(\+\s+\(conf-get\s+'l-battery-cut-end\)\s+([0-9.]+)\)\)/);
+    if (mE06Lo) setDev("e06-low-buf", mE06Lo[1]);
+    const mE07 = text.match(/^[ \t]+;;\s*E07[^\r\n]*\r?\n(?:[^\r\n]*\r?\n){0,2}[^\r\n]*\(setq\s+b3\s+\(bitwise-or\s+b3\s+(\d+)\)\)/m);
+    if (mE07) setBit("e07-bit", mE07[1]);
+    const mE08 = text.match(/^[ \t]+;;\s*E08[^\r\n]*\r?\n(?:[^\r\n]*\r?\n){0,2}[^\r\n]*\(setq\s+b3\s+\(bitwise-or\s+b3\s+(\d+)\)\)/m);
+    if (mE08) setBit("e08-bit", mE08[1]);
+    const mE09 = text.match(/^[ \t]+;;\s*E09[^\r\n]*\r?\n(?:[^\r\n]*\r?\n){0,2}[^\r\n]*\(setq\s+b3\s+\(bitwise-or\s+b3\s+(\d+)\)\)/m);
+    if (mE09) setBit("e09-bit", mE09[1]);
+
+    const mBlinkB = text.match(/\(bufset-u8\s+esc-pkt\s+(\d+)\s+b13\)/);
+    const b13Def = mBlinkB ? mBlinkB[1] : "13";
+    setDev("blink-l-byte", b13Def);
+    setDev("blink-r-byte", b13Def);
+    const mBlinkL = text.match(/\(if\s+\(or\s+\(=\s+blinker\s+1\)\s+\(=\s+blinker\s+3\)\)\s+\(setq\s+b13\s+\(bitwise-or\s+b13\s+(\d+)\)\)\)/);
+    if (mBlinkL) setBit("blink-l-bit", mBlinkL[1]);
+    const mBlinkR = text.match(/\(if\s+\(or\s+\(=\s+blinker\s+2\)\s+\(=\s+blinker\s+3\)\)\s+\(setq\s+b13\s+\(bitwise-or\s+b13\s+(\d+)\)\)\)/);
+    if (mBlinkR) setBit("blink-r-bit", mBlinkR[1]);
+
+    // Display -> ESC P-Settings & inputs
+    const mP01 = text.match(/\(var\s+amb\s+\(if\s+\(=\s+(\d+)\s+\(bitwise-and\s+\d+\s+\(bufget-u8\s+disp-pkt\s+(\d+)\)\)\)\s+1\s+0\)\)/);
+    if (mP01) { setBit("p01-bit", mP01[1]); setDev("p01-byte", mP01[2]); }
+    const mP06 = text.match(/\(var\s+np6\s+\(bufget-u8\s+disp-pkt\s+(\d+)\)\)/);
+    if (mP06) setDev("p06-byte", mP06[1]);
+    const mP07 = text.match(/\(var\s+np7\s+\(bufget-u8\s+disp-pkt\s+(\d+)\)\)/);
+    if (mP07) setDev("p07-byte", mP07[1]);
+    const mB11 = text.match(/\(var\s+b11\s+\(bufget-u8\s+disp-pkt\s+(\d+)\)\)/);
+    const b11Def = mB11 ? mB11[1] : "11";
+    setDev("p11-byte", b11Def);
+    setDev("p12-byte", b11Def);
+    const mP12 = text.match(/\(setq\s+p12-raw\s+(?:\(\/\s+)?\(bitwise-and\s+b11\s+(\d+)\)(?:\s+(\d+)\))?\)/);
+    if (mP12) setDev("p12-bit", mP12[2] ? maskToBit(mP12[2]) : 0);
+    const mP11 = text.match(/\(setq\s+p11-raw\s+(?:\(\/\s+)?\(bitwise-and\s+b11\s+(\d+)\)(?:\s+(\d+)\))?\)/);
+    if (mP11) setDev("p11-bit", mP11[2] ? maskToBit(mP11[2]) : 0);
+    const mTc = text.match(/\(var\s+tc\s+\(if\s+\(=\s+(\d+)\s+\(bitwise-and\s+\d+\s+\(bufget-u8\s+disp-pkt\s+(\d+)\)\)\)\s+1\s+0\)\)/);
+    if (mTc) { setBit("tc-bit", mTc[1]); setDev("tc-byte", mTc[2]); }
+
+    devInitialSnap = readDevSnap();
+  }
+
+  function applyDevProtoPatches(text) {
+    if (!devInitialSnap) return text;
+    const cur = readDevSnap();
+    const changedKeys = Object.keys(cur).filter((k) => cur[k] !== devInitialSnap[k]);
+    if (changedKeys.length === 0) return text;
+
+    const getByte = (k, fb) => {
+      const n = Math.trunc(Number(cur[k]));
+      return Number.isFinite(n) && n >= 0 && n <= 14 ? n : fb;
+    };
+    const getMask = (k, fb) => {
+      const b = Math.trunc(Number(cur[k]));
+      return Number.isFinite(b) && b >= 0 && b <= 7 ? (1 << b) : fb;
+    };
+    const getFloat = (k, fb) => {
+      const n = Number(cur[k]);
+      if (!Number.isFinite(n)) return fb;
+      return Number.isInteger(n) ? n.toFixed(1) : String(n);
+    };
+
+    let out = text;
+    const e06Lo = getFloat("e06-low-buf", "1.0"), e06Hi = getFloat("e06-high-buf", "0.2");
+    if (changedKeys.every((k) => k === "e06-low-buf" || k === "e06-high-buf")) {
+      out = out.replace(/(\(var\s+vmax\s+\(-\s+\(\*\s+\(conf-get\s+'si-battery-cells\)\s+\(conf-get\s+'bms-vmax-limit-end\)\)\s+)[0-9.]+(\)\))/, `$1${e06Hi}$2`);
+      out = out.replace(/(\(\<\s+vin\s+\(\+\s+\(conf-get\s+'l-battery-cut-end\)\s+)[0-9.]+(\)\))/, `$1${e06Lo}$2`);
+      return out;
+    }
+    const lbtnB = getByte("lbtn-byte", 9), lbtnM = getMask("lbtn-bit", 8);
+    out = out.replace(
+      /(\(var\s+lb\s+\(if\s+\(=\s+)\d+(\s+\(bitwise-and\s+)\d+(\s+\(bufget-u8\s+disp-pkt\s+)\d+(\)\)\)\s+1\s+0\)\))/,
+      `$1${lbtnM}$2${lbtnM}$3${lbtnB}$4`
+    );
+    const p01B = getByte("p01-byte", 9), p01M = getMask("p01-bit", 32);
+    out = out.replace(
+      /(\(var\s+amb\s+\(if\s+\(=\s+)\d+(\s+\(bitwise-and\s+)\d+(\s+\(bufget-u8\s+disp-pkt\s+)\d+(\)\)\)\s+1\s+0\)\))/,
+      `$1${p01M}$2${p01M}$3${p01B}$4`
+    );
+    const p06B = getByte("p06-byte", 13);
+    out = out.replace(/(\(var\s+np6\s+\(bufget-u8\s+disp-pkt\s+)\d+(\)\))/, `$1${p06B}$2`);
+    const p07B = getByte("p07-byte", 12);
+    out = out.replace(/(\(var\s+np7\s+\(bufget-u8\s+disp-pkt\s+)\d+(\)\))/, `$1${p07B}$2`);
+    const p11B = getByte("p11-byte", 11);
+    const p11Start = Math.max(0, Math.min(5, Math.trunc(Number(cur["p11-bit"])) || 0));
+    const p11Mask = 7 << p11Start, p11Div = 1 << p11Start;
+    const p12B = getByte("p12-byte", 11);
+    const p12Start = Math.max(0, Math.min(5, Math.trunc(Number(cur["p12-bit"])) || 0));
+    const p12Mask = 7 << p12Start, p12Div = 1 << p12Start;
+    const p12Expr = p12Div > 1
+      ? `(setq p12-raw (/ (bitwise-and (bufget-u8 disp-pkt ${p12B}) ${p12Mask}) ${p12Div}))`
+      : `(setq p12-raw (bitwise-and (bufget-u8 disp-pkt ${p12B}) ${p12Mask}))`;
+    const p11Expr = p11Div > 1
+      ? `(setq p11-raw (/ (bitwise-and (bufget-u8 disp-pkt ${p11B}) ${p11Mask}) ${p11Div}))`
+      : `(setq p11-raw (bitwise-and (bufget-u8 disp-pkt ${p11B}) ${p11Mask}))`;
+    const eolDisp = out.includes("\r\n") ? "\r\n" : "\n";
+    out = out.replace(
+      /[ \t]*\(var\s+b11\s+\(bufget-u8\s+disp-pkt\s+\d+\)\)[\r\n]+[ \t]*\(setq\s+p12-raw[^\r\n]*\)[\r\n]+[ \t]*\(setq\s+p11-raw[^\r\n]*\)/,
+      `                ${p12Expr}${eolDisp}                ${p11Expr}`
+    );
+    const tcB = getByte("tc-byte", 6), tcM = getMask("tc-bit", 4);
+    out = out.replace(
+      /(\(var\s+tc\s+\(if\s+\(=\s+)\d+(\s+\(bitwise-and\s+)\d+(\s+\(bufget-u8\s+disp-pkt\s+)\d+(\)\)\)\s+1\s+0\)\))/,
+      `$1${tcM}$2${tcM}$3${tcB}$4`
+    );
+
+    const lightB = getByte("light-byte", 3), lightM = getMask("light-bit", 2);
+    const smodeB = getByte("smode-byte", 3), smodeM = getMask("smode-bit", 4);
+    const e06B = getByte("e06-byte", 3), e06M = getMask("e06-bit", 8);
+    const e07B = getByte("e07-byte", 3), e07M = getMask("e07-bit", 1);
+    const e08B = getByte("e08-byte", 3), e08M = getMask("e08-bit", 32);
+    const e09B = getByte("e09-byte", 3), e09M = getMask("e09-bit", 16);
+    const brakeB = getByte("brake-byte", 4), brakeM = getMask("brake-bit", 32);
+    const dualB = getByte("dual-byte", 5), dualM = getMask("dual-bit", 32);
+    const blinkLB = getByte("blink-l-byte", 13), blinkLM = getMask("blink-l-bit", 64);
+    const blinkRB = getByte("blink-r-byte", 13), blinkRM = getMask("blink-r-bit", 128);
+
+    const eol = out.includes("\r\n") ? "\r\n" : "\n";
+    const usedBytes = [...new Set([lightB, smodeB, e06B, e07B, e08B, e09B, brakeB, dualB, blinkLB, blinkRB])].sort((a, b) => a - b);
+    const orExpr = (b, m) => `(bufset-u8 esc-pkt ${b} (bitwise-or (bufget-u8 esc-pkt ${b}) ${m}))`;
+
+    const block = [
+      "        ;;; Display Indicators",
+      ...usedBytes.map((b) => `        (bufset-u8 esc-pkt ${b} 0)`),
+      `        (if (= a2 1) ${orExpr(brakeB, brakeM)})`,
+      `        (if (= s-mode 1) ${orExpr(smodeB, smodeM)})`,
+      `        (if (= last-light 1) ${orExpr(lightB, lightM)})`,
+      "        (var vin (get-vin))",
+      "        (var flt (get-fault))",
+      `        (var vmax (- (* (conf-get 'si-battery-cells) (conf-get 'bms-vmax-limit-end)) ${e06Hi}))`,
+      `        (if (or (< vin (+ (conf-get 'l-battery-cut-end) ${e06Lo})) (and (> vmax 0) (> vin vmax)) (= flt 1) (= flt 2))`,
+      `            ${orExpr(e06B, e06M)}`,
+      "        )",
+      "        (var mlim (conf-get 'l-temp-motor-start))",
+      "        (if (or (> (get-temp-mot) mlim) (and (> slave-id 0) (> (canget-temp-motor slave-id) mlim)) (= flt 6))",
+      `            ${orExpr(e07B, e07M)}`,
+      "        )",
+      `        (if (not (app-adc-range-ok)) ${orExpr(e08B, e08M)})`,
+      "        (if (or (> (get-temp-fet) fet-temp-limit) (and (> slave-id 0) (> (canget-temp-fet slave-id) fet-temp-limit)) (= flt 5))",
+      `            ${orExpr(e09B, e09M)}`,
+      "        )",
+      `        (if (and (= dual_enable 1) (> slave-id 0) (>= p12-raw 3)) ${orExpr(dualB, dualM)})`,
+      `        (if (and (= blinker_enable 1) (or (= blinker 1) (= blinker 3))) ${orExpr(blinkLB, blinkLM)})`,
+      `        (if (and (= blinker_enable 1) (or (= blinker 2) (= blinker 3))) ${orExpr(blinkRB, blinkRM)})`,
+      ""
+    ].join(eol);
+
+    out = out.replace(/[ \t]*;;; Display Indicators[\s\S]*?(?=[ \t]*;;; Obfuscate \+ CRC \+ Send)/, block + eol);
+    return out;
   }
 
   function readLispFormValues() {
@@ -1194,8 +1407,9 @@
       return Number.isInteger(val) ? val.toFixed(1) : String(val);
     }
     if (key === "slave-id" || key === "p06" || key === "p07" ||
-      key === "adc2-active-low" || key === "prog_brake_enable" ||
-      key === "boot_sound" || key === "unlock_sound" || key === "send_speed_can") {
+      key === "dual_enable" || key === "adc2-active-low" || key === "prog_brake_enable" ||
+      key === "boot_sound" || key === "unlock_sound" ||
+      key === "send_speed_can" || key === "blinker_enable") {
       return String(Math.trunc(val));
     }
     return String(val);
@@ -1213,7 +1427,7 @@
       if (!d || !(d.key in vals)) return line;
       return d.prefix + formatLispReplacement(d.key, vals[d.key]) + d.suffix;
     });
-    return { error: null, text: outLines.join(eol) };
+    return { error: null, text: applyDevProtoPatches(outLines.join(eol)) };
   }
 
   function updateRangeVisuals() {
@@ -1733,10 +1947,35 @@
         }
       });
     }
-    qsa("[data-lisp-arr], [data-lisp-key], [data-lisp-bool]").forEach((el) => {
+    qsa("[data-lisp-arr], [data-lisp-key], [data-lisp-bool], [data-dev-key], [data-dev-bit]").forEach((el) => {
       el.addEventListener("input", refreshLispPreview);
       el.addEventListener("change", refreshLispPreview);
     });
+    let fwClicks = 0;
+    let fwClickTimer = null;
+    const fwBadge = $("fwBadge");
+    const devCard = $("lispDevCard");
+    if (fwBadge && devCard) {
+      fwBadge.addEventListener("click", () => {
+        fwClicks++;
+        clearTimeout(fwClickTimer);
+        fwClickTimer = setTimeout(() => { fwClicks = 0; }, 2500);
+        if (fwClicks >= 5) {
+          fwClicks = 0;
+          const willShow = devCard.classList.contains("hidden");
+          devCard.classList.toggle("hidden", !willShow);
+          if (willShow) {
+            activateTab("lisp");
+            devCard.scrollIntoView({ behavior: "smooth", block: "nearest" });
+            showToast(lang === "de" ? "Dev-Kachel freigeschaltet" : "Dev card unlocked", "ok");
+          }
+        }
+      });
+    }
+    const devClose = $("btnDevClose");
+    if (devClose && devCard) {
+      devClose.addEventListener("click", () => devCard.classList.add("hidden"));
+    }
     const dualToggle = $("lispDualToggle");
     if (dualToggle) {
       dualToggle.addEventListener("change", refreshLispPreview);

@@ -508,6 +508,78 @@ input.input-err {
   letter-spacing: 0.01em;
 }
 
+/* ── Hidden Dev Card ───────────────────────────────────────────────────── */
+.dev-card {
+  border-color: rgba(239, 68, 68, 0.38);
+  background: linear-gradient(180deg, rgba(239, 68, 68, 0.05), var(--bg-card) 90px);
+}
+
+.dev-card.hidden {
+  display: none;
+}
+
+.dev-table th:nth-child(2),
+.dev-table th:nth-child(3),
+.dev-table td:nth-child(2),
+.dev-table td:nth-child(3) {
+  width: 145px;
+}
+
+.dev-dir {
+  color: var(--muted);
+  font-size: 0.74rem;
+  font-weight: 500;
+  margin-left: 5px;
+}
+
+.dev-byte-ref {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 10px;
+  border-radius: 6px;
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--muted);
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px dashed var(--border);
+}
+
+.dev-meta {
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.dev-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  max-width: 240px;
+}
+
+.dev-inline-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.dev-compact-inp {
+  width: 96px;
+  flex-shrink: 0;
+}
+
+.dev-sec-row td {
+  padding: 10px 10px 5px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #ff9d52;
+  background: rgba(242, 116, 31, 0.05);
+  border-bottom: 1px solid rgba(242, 116, 31, 0.22);
+}
+
 /* ── Progressive Brake Live Curve Background ───────────────────────────── */
 .brake-card {
   position: relative;
