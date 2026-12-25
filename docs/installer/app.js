@@ -1733,33 +1733,75 @@
 
     svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
 
-    // Collect row center Y coordinates
+    // Collect row center Y coordinates & their current (dir, byte)
     const rows = new Map();
+    const byteGroups = new Map();
     qsa("tr[data-dev-row]", wrap).forEach((tr) => {
       const id = tr.getAttribute("data-dev-row");
+      const dir = tr.getAttribute("data-dev-dir") || "esc";
       const r = tr.getBoundingClientRect();
       const y = (r.top - wRect.top) + r.height / 2;
-      rows.set(id, { id, y });
+      const byteInp = tr.querySelector('input[data-dev-key$="-byte"]');
+      const bVal = byteInp && byteInp.value.trim() !== "" ? Number(byteInp.value) : null;
+      rows.set(id, { id, dir, y, byte: bVal });
+      if (bVal !== null && Number.isFinite(bVal)) {
+        const gk = `${dir}:${bVal}`;
+        if (!byteGroups.has(gk)) byteGroups.set(gk, { dir, byte: bVal, members: [] });
+        byteGroups.get(gk).members.push(id);
+      }
     });
 
     const parts = [];
     const hasHover = Boolean(activeDevRow);
 
-    // Functional logic links (curved dashed arcs on right edge)
+    // 1) Shared-Byte vertical bus rails on the LEFT side
+    const multiGroups = [...byteGroups.values()]
+      .filter((g) => g.members.length >= 2)
+      .sort((a, b) => a.byte - b.byte);
+
+    const busColorsEsc = ["#ef4444", "#f59e3d", "#f2741f", "#fb7185"];
+    const busColorsDisp = ["#38bdf8", "#22d3ee", "#818cf8", "#34d399"];
+    let escIdx = 0, dispIdx = 0;
+    const leftEdge = 86;
+    const laneStep = 22;
+
+    multiGroups.forEach((g, gi) => {
+      const color = g.dir === "esc"
+        ? busColorsEsc[escIdx++ % busColorsEsc.length]
+        : busColorsDisp[dispIdx++ % busColorsDisp.length];
+      const ys = g.members.map((id) => rows.get(id).y).sort((a, b) => a - b);
+      const yMin = ys[0], yMax = ys[ys.length - 1];
+      const xBus = Math.max(14, leftEdge - 14 - gi * laneStep);
+      const xStub = leftEdge;
+      const isHot = hasHover && g.members.includes(activeDevRow);
+      const op = !hasHover ? 0.42 : (isHot ? 0.95 : 0.12);
+      const sw = isHot ? 2.4 : 1.5;
+
+      parts.push(`<line x1="${xBus}" y1="${yMin.toFixed(1)}" x2="${xBus}" y2="${yMax.toFixed(1)}" stroke="${color}" stroke-width="${sw}" stroke-opacity="${op}" stroke-linecap="round"/>`);
+      for (const y of ys) {
+        parts.push(`<line x1="${xBus}" y1="${y.toFixed(1)}" x2="${xStub}" y2="${y.toFixed(1)}" stroke="${color}" stroke-width="${sw}" stroke-opacity="${op}" stroke-linecap="round"/>`);
+        parts.push(`<circle cx="${xStub}" cy="${y.toFixed(1)}" r="${isHot ? 3.5 : 2.6}" fill="${color}" fill-opacity="${Math.min(1, op + 0.25)}"/>`);
+      }
+      const yMid = ((yMin + yMax) / 2);
+      parts.push(`<rect x="${xBus - 11}" y="${(yMid - 8).toFixed(1)}" width="22" height="16" rx="4" fill="#121214" stroke="${color}" stroke-opacity="${op}" stroke-width="1"/>`);
+      parts.push(`<text x="${xBus}" y="${(yMid + 3.5).toFixed(1)}" fill="${color}" fill-opacity="${Math.min(1, op + 0.35)}" font-size="9.5" font-weight="800" font-family="ui-monospace, monospace" text-anchor="middle">B${g.byte}</text>`);
+    });
+
+    // 2) Functional logic links (curved dashed arcs on the RIGHT side)
     const logicLinks = [
       { from: "lbtn", to: "light", color: "#fbbf24" },
       { from: "p12", to: "dual", color: "#38bdf8" },
       { from: "p11", to: "brake", color: "#22c55e" },
     ];
-    const logicBaseX = W - 20;
+    const logicBaseX = W - 16;
     logicLinks.forEach((lk, li) => {
       const a = rows.get(lk.from), b = rows.get(lk.to);
       if (!a || !b) return;
       const isHot = hasHover && (activeDevRow === lk.from || activeDevRow === lk.to);
       const op = !hasHover ? 0.42 : (isHot ? 0.95 : 0.12);
       const sw = isHot ? 2.4 : 1.5;
-      const xEdge = logicBaseX - li * 18;
-      const xCtrl = xEdge - 26;
+      const xEdge = logicBaseX - li * 16;
+      const xCtrl = xEdge - 22;
       const d = `M ${xEdge} ${a.y.toFixed(1)} C ${xCtrl} ${a.y.toFixed(1)}, ${xCtrl} ${b.y.toFixed(1)}, ${xEdge} ${b.y.toFixed(1)}`;
       parts.push(`<path d="${d}" fill="none" stroke="${lk.color}" stroke-width="${sw}" stroke-opacity="${op}" stroke-dasharray="4 3"/>`);
       parts.push(`<circle cx="${xEdge}" cy="${a.y.toFixed(1)}" r="${isHot ? 3.5 : 2.6}" fill="${lk.color}" fill-opacity="${Math.min(1, op + 0.3)}"/>`);
@@ -1775,12 +1817,101 @@
     });
   }
 
+  function renderDevValidation() {
+    const card = $("lispDevCard");
+    const box = $("devWarnBox");
+    if (!card || !box) return;
+
+    const reservedEsc = new Set([0, 1, 7, 8, 14]);
+    const reservedDisp = new Set([0, 1, 4, 14]);
+    const bitMap = new Map(); // "dir:byte:bit" -> [{ label, byteInp, bitInp }]
+    const errs = [];
+    const badInputs = new Set();
+
+    qsa("tr[data-dev-row]", card).forEach((tr) => {
+      const id = tr.getAttribute("data-dev-row");
+      const dir = tr.getAttribute("data-dev-dir") || "esc";
+      const label = (tr.querySelector("td")?.textContent || id).replace(/\s+(ESC|Disp)\s*→\s*(Disp|ESC)/, "").trim();
+      const byteInp = tr.querySelector('input[data-dev-key$="-byte"]');
+      const bitInp = tr.querySelector('input[data-dev-bit], input[data-dev-key="p11-bit"], input[data-dev-key="p12-bit"]');
+      if (byteInp) byteInp.classList.remove("input-err");
+      if (bitInp) bitInp.classList.remove("input-err");
+
+      const b = byteInp && byteInp.value.trim() !== "" ? Math.trunc(Number(byteInp.value)) : NaN;
+      if (!Number.isFinite(b)) return;
+
+      const isRes = dir === "esc" ? reservedEsc.has(b) : reservedDisp.has(b);
+      if (isRes) {
+        if (byteInp) badInputs.add(byteInp);
+        errs.push(
+          lang === "de"
+            ? `${label}: Byte ${b} (${dir === "esc" ? "esc-pkt" : "disp-pkt"}) ist reserviert.`
+            : `${label}: Byte ${b} (${dir === "esc" ? "esc-pkt" : "disp-pkt"}) is reserved.`
+        );
+      }
+
+      let bits = [];
+      if (id === "p06" || id === "p07") {
+        bits = [0, 1, 2, 3, 4, 5, 6, 7];
+      } else if (id === "p11" || id === "p12") {
+        const s = bitInp && bitInp.value.trim() !== "" ? Math.trunc(Number(bitInp.value)) : NaN;
+        if (Number.isFinite(s) && s >= 0 && s <= 5) bits = [s, s + 1, s + 2];
+        else if (bitInp) {
+          badInputs.add(bitInp);
+          errs.push(`${label}: Start-Bit muss zwischen 0 und 5 liegen.`);
+        }
+      } else if (bitInp) {
+        const s = bitInp.value.trim() !== "" ? Math.trunc(Number(bitInp.value)) : NaN;
+        if (Number.isFinite(s) && s >= 0 && s <= 7) bits = [s];
+        else {
+          badInputs.add(bitInp);
+          errs.push(`${label}: Bit muss zwischen 0 und 7 liegen.`);
+        }
+      }
+
+      for (const bit of bits) {
+        const k = `${dir}:${b}:${bit}`;
+        if (!bitMap.has(k)) bitMap.set(k, []);
+        bitMap.get(k).push({ label, byteInp, bitInp, dir, byte: b, bit });
+      }
+    });
+
+    const seenPair = new Set();
+    for (const entries of bitMap.values()) {
+      if (entries.length < 2) continue;
+      entries.forEach((e) => {
+        if (e.byteInp) badInputs.add(e.byteInp);
+        if (e.bitInp) badInputs.add(e.bitInp);
+      });
+      const names = [...new Set(entries.map((e) => e.label))];
+      const key = `${entries[0].dir}:${entries[0].byte}:${names.join("+")}`;
+      if (!seenPair.has(key)) {
+        seenPair.add(key);
+        errs.push(
+          lang === "de"
+            ? `Konflikt Byte ${entries[0].byte} / Bit ${entries[0].bit} (${entries[0].dir === "esc" ? "ESC → Disp" : "Disp → ESC"}): ${names.join(" & ")}`
+            : `Conflict Byte ${entries[0].byte} / Bit ${entries[0].bit} (${entries[0].dir === "esc" ? "ESC → Disp" : "Disp → ESC"}): ${names.join(" & ")}`
+        );
+      }
+    }
+
+    badInputs.forEach((inp) => inp.classList.add("input-err"));
+    if (errs.length > 0) {
+      box.innerHTML = errs.map((e) => `<div>&#9888; ${e}</div>`).join("");
+      box.classList.remove("hidden");
+    } else {
+      box.classList.add("hidden");
+      box.innerHTML = "";
+    }
+  }
+
   function refreshLispPreview() {
     syncSingleMotorUi();
     updateRangeVisuals();
     renderProfileSplits();
     renderGearKeyValidation();
     renderDevLinks();
+    renderDevValidation();
     const brakeCard = $("lispBrakeCard");
     const brakeToggle = document.querySelector('[data-lisp-bool="prog_brake_enable"]');
     if (brakeCard && brakeToggle) {

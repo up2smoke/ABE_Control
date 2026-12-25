@@ -595,6 +595,8 @@ input.input-err {
 
 .dev-table-wrap {
   position: relative;
+  padding-left: 96px;
+  padding-right: 68px;
 }
 
 .dev-table {

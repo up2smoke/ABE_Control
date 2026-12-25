@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>ESP32-S3 ABE Control – Web-Installer &amp; USB-Konfigurator</title>
-  <link rel="stylesheet" href="./style.css?v=20261225z31">
+  <link rel="stylesheet" href="./style.css?v=20261225z33">
   <script type="module" src="https://unpkg.com/esp-web-tools@10/dist/web/install-button.js?module"></script>
 </head>
 <body>
@@ -618,6 +618,7 @@
             <button id="btnDevClose" class="btn sm" type="button">Schließen</button>
           </div>
           <p class="desc">Direktes Patching der ESC &harr; Display Bytes, Bits (0–7) &amp; Error-Auslöser im geladenen Lisp-Skript.</p>
+          <div id="devWarnBox" class="field-hint err hidden" style="margin-bottom:10px;"></div>
           <div class="table-wrap dev-table-wrap">
             <svg id="devLinksSvg" class="dev-links-svg" aria-hidden="true"></svg>
             <table class="dev-table">
@@ -768,6 +769,6 @@
   </div>
 
   <div id="toast" class="toast"></div>
-  <script src="./app.js?v=20261225z31"></script>
+  <script src="./app.js?v=20261225z33"></script>
 </body>
 </html>
