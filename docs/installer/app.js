@@ -1018,6 +1018,8 @@
     }
   }
 
+  let lispDefinesKeys = new Set();
+
   function parseLispToForm(text) {
     const lines = text.split(/\r?\n/);
     const defines = new Map();
@@ -1030,6 +1032,7 @@
       const d = findLispDefine(l);
       if (d && !defines.has(d.key)) defines.set(d.key, d.value);
     }
+    lispDefinesKeys = new Set(defines.keys());
 
     lispVersionTag = verTag;
 
@@ -1368,26 +1371,29 @@
         ? "brake-min-frac: Wert zwischen 0.00 und 1.00 angeben."
         : "brake-min-frac: Enter a value between 0.00 and 1.00.";
     }
-    const gk = parseGearKey(vals["gear-key"]);
-    const gears = gk.gears;
-    if (gk.invalid || gears.length === 0) {
-      return lang === "de"
-        ? "gear-key: Gültige Gänge 1–3 angeben (mit oder ohne Leerzeichen)."
-        : "gear-key: Enter valid gears 1–3 (with or without spaces).";
-    }
-    for (let i = 1; i < gears.length; i++) {
-      if (gears[i] === gears[i - 1]) {
+    if (lispDefinesKeys.has("gear-key")) {
+      const gk = parseGearKey(vals["gear-key"]);
+      const gears = gk.gears;
+      if (gk.invalid || gears.length === 0) {
         return lang === "de"
-          ? `gear-key: Keine gleichen Gänge direkt hintereinander (${gears[i - 1]} ${gears[i]}) – nur Gangwechsel werden erkannt.`
-          : `gear-key: No identical consecutive gears (${gears[i - 1]} ${gears[i]}) — only gear transitions are recorded.`;
+          ? "gear-key: Gültige Gänge 1–3 angeben (mit oder ohne Leerzeichen)."
+          : "gear-key: Enter valid gears 1–3 (with or without spaces).";
       }
-      if (Math.abs(gears[i] - gears[i - 1]) > 1) {
-        return lang === "de"
-          ? `gear-key: Kein direkter Sprung zwischen 1 und 3 (${gears[i - 1]} → ${gears[i]}) – Display schaltet immer über 2.`
-          : `gear-key: No direct jump between 1 and 3 (${gears[i - 1]} → ${gears[i]}) — display always steps through 2.`;
+      for (let i = 1; i < gears.length; i++) {
+        if (gears[i] === gears[i - 1]) {
+          return lang === "de"
+            ? `gear-key: Keine gleichen Gänge direkt hintereinander (${gears[i - 1]} ${gears[i]}) – nur Gangwechsel werden erkannt.`
+            : `gear-key: No identical consecutive gears (${gears[i - 1]} ${gears[i]}) — only gear transitions are recorded.`;
+        }
+        if (Math.abs(gears[i] - gears[i - 1]) > 1) {
+          return lang === "de"
+            ? `gear-key: Kein direkter Sprung zwischen 1 und 3 (${gears[i - 1]} → ${gears[i]}) – Display schaltet immer über 2.`
+            : `gear-key: No direct jump between 1 and 3 (${gears[i - 1]} → ${gears[i]}) — display always steps through 2.`;
+        }
       }
     }
     for (const k of ["p06", "p07", "adc-threshold", "adc-hold-exit-time"]) {
+      if (!lispDefinesKeys.has(k)) continue;
       if (!Number.isFinite(vals[k]) || vals[k] <= 0) {
         return `${k}: ${lang === "de" ? "Muss größer als 0 sein." : "Must be greater than 0."}`;
       }
@@ -1668,7 +1674,16 @@
   function renderGearKeyValidation(vals = readLispFormValues()) {
     const box = $("gearKeyMsg");
     const inp = document.querySelector('[data-lisp-key="gear-key"]');
+    const field = inp?.closest(".field");
     if (!box) return;
+    if (lispSourceText && !lispDefinesKeys.has("gear-key")) {
+      if (field) field.style.display = "none";
+      if (inp) inp.classList.remove("input-err");
+      box.className = "field-hint hidden";
+      box.textContent = "";
+      return;
+    }
+    if (field) field.style.display = "";
     const raw = (vals["gear-key"] || "").trim();
     if (!raw) {
       box.className = "field-hint err";
