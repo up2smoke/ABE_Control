@@ -469,6 +469,16 @@ input.input-err {
   pointer-events: none;
 }
 
+.input-unit-wrap:has(input.input-err) {
+  border-color: #ef4444;
+  box-shadow: 0 0 0 1px rgba(239, 68, 68, 0.35);
+}
+
+.input-unit-wrap:has(input.input-warn) {
+  border-color: var(--warn);
+  box-shadow: 0 0 0 1px rgba(245, 158, 61, 0.35);
+}
+
 .input-unit-wrap input[type="number"] {
   flex: 1;
   min-width: 0;
@@ -490,6 +500,12 @@ input.input-err {
   background: rgba(242, 116, 31, 0.13);
   border-left: 1px solid rgba(242, 116, 31, 0.30);
   user-select: none;
+}
+
+.input-unit.unit-sm {
+  font-size: 0.68rem;
+  padding: 0 6px;
+  letter-spacing: 0.01em;
 }
 
 /* ── Progressive Brake Live Curve Background ───────────────────────────── */

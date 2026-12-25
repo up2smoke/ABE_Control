@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>ESP32-S3 ABE Control – Web-Installer &amp; USB-Konfigurator</title>
-  <link rel="stylesheet" href="./style.css?v=20261225z11">
+  <link rel="stylesheet" href="./style.css?v=20261225z14">
   <script type="module" src="https://unpkg.com/esp-web-tools@10/dist/web/install-button.js?module"></script>
 </head>
 <body>
@@ -70,9 +70,6 @@
             <a class="btn" href="./firmware/firmware.bin" download="abe_control_firmware.bin" data-i18n="dl_bin">firmware.bin herunterladen (WLED OTA)</a>
             <a class="btn" href="https://github.com/up2smoke/h11_VsettLisp_M0D" target="_blank" rel="noopener">VESC LispBM (h11_VsettLisp_M0D)</a>
             <a class="btn" href="https://github.com/up2smoke/h11_ABE_Display_Updater" target="_blank" rel="noopener">Display Updater (h11_ABE_Display_Updater)</a>
-            <a class="btn" href="../HOWTO.md" target="_blank" rel="noopener">HOWTO &amp; Testplan</a>
-            <a class="btn" href="../ABE_Control_Wiki.md" target="_blank" rel="noopener">ABE Control Wiki</a>
-            <a class="btn" href="../ABE_Bridge_Pinout.md" target="_blank" rel="noopener">Pinout-Übersicht</a>
           </div>
         </div>
       </div>
@@ -108,8 +105,8 @@
               <thead>
                 <tr>
                   <th data-i18n="col_chan">Kanal</th>
-                  <th>In GPIO <span class="rb-tag">Reboot</span></th>
-                  <th>Out GPIO <span class="rb-tag">Reboot</span></th>
+                  <th>In <span class="rb-tag">Reboot</span></th>
+                  <th>Out <span class="rb-tag">Reboot</span></th>
                   <th data-i18n="col_mode">Modus (Taster)</th>
                   <th data-i18n="col_inv">Active-Low (Inv)</th>
                 </tr>
@@ -117,36 +114,36 @@
               <tbody>
                 <tr>
                   <td><strong data-i18n="ch_light">Fahrlicht</strong></td>
-                  <td><input type="number" min="-1" max="48" data-cfg="pinInLights"></td>
-                  <td><input type="number" min="-1" max="48" data-cfg="pinOutLights"></td>
+                  <td><div class="input-unit-wrap"><input type="number" min="-1" max="48" data-cfg="pinInLights"><span class="input-unit unit-sm">GPIO</span></div></td>
+                  <td><div class="input-unit-wrap"><input type="number" min="-1" max="48" data-cfg="pinOutLights"><span class="input-unit unit-sm">GPIO</span></div></td>
                   <td><input type="checkbox" data-cfg="lightsIsPushbutton"> <small data-i18n="pushbtn_lbl">Taster</small></td>
                   <td><input type="checkbox" data-cfg="lightsActiveLow"></td>
                 </tr>
                 <tr>
                   <td><strong data-i18n="ch_brake">Bremslicht</strong></td>
-                  <td><input type="number" min="-1" max="48" data-cfg="pinInBrake"></td>
-                  <td><input type="number" min="-1" max="48" data-cfg="pinOutBrake"></td>
+                  <td><div class="input-unit-wrap"><input type="number" min="-1" max="48" data-cfg="pinInBrake"><span class="input-unit unit-sm">GPIO</span></div></td>
+                  <td><div class="input-unit-wrap"><input type="number" min="-1" max="48" data-cfg="pinOutBrake"><span class="input-unit unit-sm">GPIO</span></div></td>
                   <td><span style="color:var(--muted);">—</span></td>
                   <td><input type="checkbox" data-cfg="brakeActiveLow"></td>
                 </tr>
                 <tr>
                   <td><strong data-i18n="ch_left">Blinker Links</strong></td>
-                  <td><input type="number" min="-1" max="48" data-cfg="pinInTurnL"></td>
-                  <td><input type="number" min="-1" max="48" data-cfg="pinOutTurnL"></td>
+                  <td><div class="input-unit-wrap"><input type="number" min="-1" max="48" data-cfg="pinInTurnL"><span class="input-unit unit-sm">GPIO</span></div></td>
+                  <td><div class="input-unit-wrap"><input type="number" min="-1" max="48" data-cfg="pinOutTurnL"><span class="input-unit unit-sm">GPIO</span></div></td>
                   <td><input type="checkbox" data-cfg="turnLIsPushbutton"> <small data-i18n="pushbtn_lbl">Taster</small></td>
                   <td><input type="checkbox" data-cfg="turnLActiveLow"></td>
                 </tr>
                 <tr>
                   <td><strong data-i18n="ch_right">Blinker Rechts</strong></td>
-                  <td><input type="number" min="-1" max="48" data-cfg="pinInTurnR"></td>
-                  <td><input type="number" min="-1" max="48" data-cfg="pinOutTurnR"></td>
+                  <td><div class="input-unit-wrap"><input type="number" min="-1" max="48" data-cfg="pinInTurnR"><span class="input-unit unit-sm">GPIO</span></div></td>
+                  <td><div class="input-unit-wrap"><input type="number" min="-1" max="48" data-cfg="pinOutTurnR"><span class="input-unit unit-sm">GPIO</span></div></td>
                   <td><input type="checkbox" data-cfg="turnRIsPushbutton"> <small data-i18n="pushbtn_lbl">Taster</small></td>
                   <td><input type="checkbox" data-cfg="turnRActiveLow"></td>
                 </tr>
                 <tr>
                   <td><strong>DDM (Dual Motor)</strong></td>
-                  <td><input type="number" min="-1" max="48" data-cfg="pinInDdm"></td>
-                  <td><input type="number" min="-1" max="48" data-cfg="pinOutDdm"></td>
+                  <td><div class="input-unit-wrap"><input type="number" min="-1" max="48" data-cfg="pinInDdm"><span class="input-unit unit-sm">GPIO</span></div></td>
+                  <td><div class="input-unit-wrap"><input type="number" min="-1" max="48" data-cfg="pinOutDdm"><span class="input-unit unit-sm">GPIO</span></div></td>
                   <td><input type="checkbox" data-cfg="ddmIsPushbutton"> <small data-i18n="pushbtn_lbl">Taster</small></td>
                   <td><input type="checkbox" data-cfg="ddmActiveLow"></td>
                 </tr>
@@ -161,12 +158,12 @@
           <p class="desc" data-i18n="map_desc">Ordnet EXT1 (GPIO 12) / EXT2 (GPIO 13) einer beliebigen Signalquelle zu (DDM_OUT folgt fest DDM_IN).</p>
           <div class="form-grid">
             <div class="field">
-              <label><span>EXT1 (GPIO)</span><span class="rb-tag">Reboot</span></label>
-              <input type="number" min="-1" max="48" data-cfg="pinExt1">
+              <label><span>EXT1</span><span class="rb-tag">Reboot</span></label>
+              <div class="input-unit-wrap"><input type="number" min="-1" max="48" data-cfg="pinExt1"><span class="input-unit unit-sm">GPIO</span></div>
             </div>
             <div class="field">
-              <label><span>EXT2 (GPIO)</span><span class="rb-tag">Reboot</span></label>
-              <input type="number" min="-1" max="48" data-cfg="pinExt2">
+              <label><span>EXT2</span><span class="rb-tag">Reboot</span></label>
+              <div class="input-unit-wrap"><input type="number" min="-1" max="48" data-cfg="pinExt2"><span class="input-unit unit-sm">GPIO</span></div>
             </div>
             <div class="field">
               <label><span data-i18n="map_ext1">Quelle: EXT1</span></label>
@@ -193,8 +190,8 @@
           <p class="desc" data-i18n="sys_desc">WS2812B Status-LED, VESC-Display-Sync und Debug-Logs über USB-Serial.</p>
           <div class="form-grid" style="margin-bottom:12px;">
             <div class="field">
-              <label><span data-i18n="sys_led_gpio">Status WS2812B-LED (GPIO)</span><span class="rb-tag">Reboot</span></label>
-              <input type="number" min="-1" max="48" data-cfg="pinLedStat">
+              <label><span data-i18n="sys_led_gpio">Status WS2812B-LED</span><span class="rb-tag">Reboot</span></label>
+              <div class="input-unit-wrap"><input type="number" min="-1" max="48" data-cfg="pinLedStat"><span class="input-unit unit-sm">GPIO</span></div>
             </div>
           </div>
           <div class="checks">
@@ -223,32 +220,32 @@
           <p class="desc" data-i18n="tm_desc">Alle Zeitwerte in Millisekunden (Sofort wirksam ohne Reboot).</p>
           <div class="form-grid">
             <div class="field">
-              <label><span data-i18n="tm_fade">Fahrlicht Fade (ms)</span></label>
-              <input type="number" min="1" max="10000" data-cfg="lightsFadeMs">
+              <label><span data-i18n="tm_fade">Fahrlicht Fade</span></label>
+              <div class="input-unit-wrap"><input type="number" min="1" max="10000" data-cfg="lightsFadeMs"><span class="input-unit">ms</span></div>
             </div>
             <div class="field">
-              <label><span data-i18n="tm_bfade">Bremslicht Fade-Out (ms)</span></label>
-              <input type="number" min="1" max="10000" data-cfg="brakeFadeoutMs">
+              <label><span data-i18n="tm_bfade">Bremslicht Fade-Out</span></label>
+              <div class="input-unit-wrap"><input type="number" min="1" max="10000" data-cfg="brakeFadeoutMs"><span class="input-unit">ms</span></div>
             </div>
             <div class="field">
-              <label><span data-i18n="tm_bon">Blinker An (ms)</span></label>
-              <input type="number" min="1" max="5000" data-cfg="blinkOnMs">
+              <label><span data-i18n="tm_bon">Blinker An</span></label>
+              <div class="input-unit-wrap"><input type="number" min="1" max="5000" data-cfg="blinkOnMs"><span class="input-unit">ms</span></div>
             </div>
             <div class="field">
-              <label><span data-i18n="tm_boff">Blinker Aus (ms)</span></label>
-              <input type="number" min="0" max="5000" data-cfg="blinkOffMs">
+              <label><span data-i18n="tm_boff">Blinker Aus</span></label>
+              <div class="input-unit-wrap"><input type="number" min="0" max="5000" data-cfg="blinkOffMs"><span class="input-unit">ms</span></div>
             </div>
             <div class="field">
               <label><span data-i18n="tm_scnt">Strobe Anzahl Blitze</span></label>
-              <input type="number" min="0" max="255" data-cfg="strobeCount">
+              <div class="input-unit-wrap"><input type="number" min="0" max="255" data-cfg="strobeCount"><span class="input-unit">&times;</span></div>
             </div>
             <div class="field">
-              <label><span data-i18n="tm_son">Strobe An (ms)</span></label>
-              <input type="number" min="1" max="2000" data-cfg="strobeOnMs">
+              <label><span data-i18n="tm_son">Strobe An</span></label>
+              <div class="input-unit-wrap"><input type="number" min="1" max="2000" data-cfg="strobeOnMs"><span class="input-unit">ms</span></div>
             </div>
             <div class="field">
-              <label><span data-i18n="tm_soff">Strobe Aus (ms)</span></label>
-              <input type="number" min="0" max="2000" data-cfg="strobeOffMs">
+              <label><span data-i18n="tm_soff">Strobe Aus</span></label>
+              <div class="input-unit-wrap"><input type="number" min="0" max="2000" data-cfg="strobeOffMs"><span class="input-unit">ms</span></div>
             </div>
           </div>
         </div>
@@ -269,12 +266,12 @@
           </div>
           <div class="form-grid">
             <div class="field">
-              <label><span>CAN RX GPIO</span><span class="rb-tag">Reboot</span></label>
-              <input type="number" min="-1" max="48" data-cfg="canRxPin">
+              <label><span>CAN RX</span><span class="rb-tag">Reboot</span></label>
+              <div class="input-unit-wrap"><input type="number" min="-1" max="48" data-cfg="canRxPin"><span class="input-unit unit-sm">GPIO</span></div>
             </div>
             <div class="field">
-              <label><span>CAN TX GPIO</span><span class="rb-tag">Reboot</span></label>
-              <input type="number" min="-1" max="48" data-cfg="canTxPin">
+              <label><span>CAN TX</span><span class="rb-tag">Reboot</span></label>
+              <div class="input-unit-wrap"><input type="number" min="-1" max="48" data-cfg="canTxPin"><span class="input-unit unit-sm">GPIO</span></div>
             </div>
             <div class="field">
               <label><span>VESC BMS CAN-ID</span></label>
@@ -620,6 +617,6 @@
   </div>
 
   <div id="toast" class="toast"></div>
-  <script src="./app.js?v=20261225z11"></script>
+  <script src="./app.js?v=20261225z14"></script>
 </body>
 </html>
