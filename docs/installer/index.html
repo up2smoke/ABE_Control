@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>ESP32-S3 ABE Control – Web-Installer &amp; USB-Konfigurator</title>
-  <link rel="stylesheet" href="./style.css?v=20261225u">
+  <link rel="stylesheet" href="./style.css?v=20261225z11">
   <script type="module" src="https://unpkg.com/esp-web-tools@10/dist/web/install-button.js?module"></script>
 </head>
 <body>
@@ -348,10 +348,11 @@
     <section id="tab-lisp" class="tab-panel">
       <div class="toolbar">
         <div class="toolbar-group">
-          <button id="btnLispFetch" class="btn primary" type="button" data-i18n="lisp_btn_fetch">Von GitHub laden (h11_VsettLisp_M0D)</button>
+          <button id="btnLispFetch" class="btn" type="button" data-i18n="lisp_btn_fetch">Von GitHub neu laden</button>
           <button id="btnLispLocal" class="btn" type="button" data-i18n="lisp_btn_local">Lokale .lisp öffnen</button>
           <input id="lispFile" type="file" accept=".lisp,.txt" style="display:none;">
           <a id="lispSourcePill" class="pill pill-link" href="https://github.com/up2smoke/h11_VsettLisp_M0D" target="_blank" rel="noopener" title="h11_VsettLisp_M0D auf GitHub öffnen" data-i18n="lisp_not_loaded">Noch nicht geladen</a>
+          <span class="pill err" data-i18n="lisp_fw_req">Benötigt VESC Firmware v7</span>
         </div>
         <div class="toolbar-group">
           <button id="btnLispDownload" class="btn ok" type="button" disabled data-i18n="lisp_btn_download">.lisp herunterladen</button>
@@ -362,18 +363,24 @@
         <!-- CAN & Wheel -->
         <div class="card">
           <h2 data-i18n="lisp_can_title">CAN-Slave &amp; Rad-/Motor-Parameter</h2>
-          <p class="desc" data-i18n="lisp_can_desc">CAN-ID des Front-VESC (auch für Slave-Temp <code>E07</code>/<code>E09</code>). <code>p06</code>/<code>p07</code> dienen als Startwerte bis zum ersten Display-Paket.</p>
+          <div class="smode-hints" data-i18n="lisp_can_desc"><span class="smode-hint hint-err">CAN-ID des Front-VESC (auch für Slave-Temp <code class="code-err">E07</code>/<code class="code-err">E09</code>)</span><span class="smode-hint hint-pset">P-Settings <code>P06</code>/<code>P07</code>: Startwerte bis zum ersten Display-Paket</span></div>
+          <div class="checks" style="margin-bottom:10px;">
+            <label class="check-row">
+              <span data-i18n="lisp_dual_mode">Dual-Motor (2× VESC über CAN)</span>
+              <input id="lispDualToggle" type="checkbox" checked>
+            </label>
+          </div>
           <div class="form-grid compact">
-            <div class="field" style="grid-column: 1 / -1;">
-              <label><span>CAN Slave ID (<code>slave-id</code>)</span></label>
-              <input type="number" min="0" max="254" data-lisp-key="slave-id">
+            <div id="slaveIdField" class="field" style="grid-column: 1 / -1;">
+              <label><span>CAN Slave ID</span></label>
+              <input type="number" min="1" max="254" data-lisp-key="slave-id">
             </div>
             <div class="field">
-              <label><span data-i18n="lisp_p06">Raddurchmesser Zoll (p06)</span></label>
+              <label><span data-i18n="lisp_p06">Raddurchmesser Zoll (<code>P06</code>)</span></label>
               <input type="number" min="1" max="50" data-lisp-key="p06">
             </div>
             <div class="field">
-              <label><span data-i18n="lisp_p07">Magnetanzahl (p07)</span></label>
+              <label><span data-i18n="lisp_p07">Magnetanzahl (<code>P07</code>)</span></label>
               <input type="number" min="1" max="200" data-lisp-key="p07">
             </div>
           </div>
@@ -382,24 +389,31 @@
         <!-- S-Mode & ADC -->
         <div class="card">
           <h2 data-i18n="lisp_smode_title">Police Mode, S-Mode &amp; ADC</h2>
-          <p class="desc" data-i18n="lisp_smode_desc">Gang-Sequenz + Licht-Taste AN aktiviert S-Mode; Gas + Bremse halten beendet ihn.</p>
+          <div class="smode-hints" data-i18n="lisp_smode_desc"><span class="smode-hint smode-hint-on">Gang-Sequenz + Licht-Taste AN aktiviert S-Mode</span><span class="smode-hint smode-hint-off">Gas + Bremse halten beendet ihn</span></div>
           <div class="form-grid compact" style="margin-bottom:12px;">
             <div class="field" style="grid-column: 1 / -1;">
-              <label><span data-i18n="lisp_gearkey">Gang-Kombo (<code>gear-key</code>)</span></label>
+              <label title="gear-key"><span data-i18n="lisp_gearkey">Gang-Kombo</span></label>
               <input type="text" placeholder="1 2 3 2 3 2 3" data-lisp-key="gear-key">
+              <div id="gearKeyMsg" class="field-hint hidden"></div>
             </div>
             <div class="field">
-              <label><span data-i18n="lisp_adc_thr">ADC-Schwelle V (<code>adc-threshold</code>)</span></label>
-              <input type="number" step="0.05" min="0.1" max="3.3" data-lisp-key="adc-threshold">
+              <label title="adc-threshold"><span data-i18n="lisp_adc_thr">ADC-Schwelle</span></label>
+              <div class="input-unit-wrap">
+                <input type="number" step="0.05" min="0.1" max="3.3" data-lisp-key="adc-threshold">
+                <span class="input-unit">V</span>
+              </div>
             </div>
             <div class="field">
-              <label><span data-i18n="lisp_adc_exit">Exit Haltezeit s (<code>adc-hold-exit-time</code>)</span></label>
-              <input type="number" step="0.05" min="0.05" max="5" data-lisp-key="adc-hold-exit-time">
+              <label title="adc-hold-exit-time"><span data-i18n="lisp_adc_exit">Exit Haltezeit</span></label>
+              <div class="input-unit-wrap">
+                <input type="number" step="0.05" min="0.05" max="5" data-lisp-key="adc-hold-exit-time">
+                <span class="input-unit">s</span>
+              </div>
             </div>
           </div>
           <div class="checks">
-            <label class="check-row">
-              <span data-i18n="lisp_adc2_al">Bremse ADC2 Active-Low (<code>adc2-active-low</code>)</span>
+            <label class="check-row" title="adc2-active-low">
+              <span data-i18n="lisp_adc2_al">Bremse ADC2 Active-Low</span>
               <input type="checkbox" data-lisp-bool="adc2-active-low">
             </label>
           </div>
@@ -408,7 +422,7 @@
         <!-- Options, Sound & Telemetry -->
         <div class="card">
           <h2 data-i18n="lisp_misc_title">Optionen, Sound &amp; Telemetrie</h2>
-          <p class="desc" data-i18n="lisp_misc_desc">Progressive E-Bremse (<code>P11</code>), Motor-Töne und Speedbar-Telemetrie für ABE Control.</p>
+          <div class="smode-hints" data-i18n="lisp_misc_desc"><span class="smode-hint hint-pset">P-Setting <code>P11</code>: Progressive E-Bremse (Stufe 1–5)</span><span class="smode-hint hint-opt">Motor-Töne &amp; Speedbar-Telemetrie für ABE Control</span></div>
           <div class="checks">
             <label class="check-row">
               <span data-i18n="lisp_prog_brake">Progressive E-Bremse (<code>P11</code>)</span>
@@ -432,7 +446,8 @@
         <!-- Riding Profiles -->
         <div class="card full">
           <h2 data-i18n="lisp_prof_title">Fahrprofile (Normal &amp; S-Mode)</h2>
-          <p class="desc" data-i18n="lisp_prof_desc">Getrennter Motorstrom für Heck/Master &amp; Front/Slave, live per <code>P12</code> umschaltbar. Benötigt VESC Firmware v7.</p>
+          <div class="smode-hints inline" data-i18n="lisp_prof_desc"><span class="smode-hint hint-pset">P-Setting <code>P12</code>: Getrennter Motorstrom für Heck/Master &amp; Front/Slave, live umschaltbar</span></div>
+          <div id="profWarnBox" class="prof-warn hidden"></div>
           <div class="prof-groups">
             <div class="prof-group prof-normal">
               <div class="prof-group-head">
@@ -444,29 +459,29 @@
                   <thead>
                     <tr>
                       <th data-i18n="lisp_col_gear">Gang</th>
-                      <th data-i18n="lisp_col_kmh">Max km/h</th>
-                      <th data-i18n="lisp_col_rear">Rear / Master (A)</th>
-                      <th data-i18n="lisp_col_front">Front / Slave (A)</th>
+                      <th data-i18n="lisp_col_kmh">Max. Geschw.</th>
+                      <th data-i18n="lisp_col_rear">Rear / Master</th>
+                      <th data-i18n="lisp_col_front">Front / Slave</th>
                     </tr>
                   </thead>
                   <tbody>
                     <tr class="prof-row" data-prof-idx="0">
                       <td><strong data-i18n="lisp_gear_1">Gang 1</strong><div class="prof-row-split" data-split-lbl="0"></div></td>
-                      <td><input type="number" min="1" max="255" data-lisp-arr="prof-kmh" data-lisp-idx="0"></td>
-                      <td><input type="number" min="0" max="255" data-lisp-arr="prof-rear" data-lisp-idx="0"></td>
-                      <td><input type="number" min="0" max="255" data-lisp-arr="prof-front" data-lisp-idx="0"></td>
+                      <td><div class="input-unit-wrap"><input type="number" min="1" max="255" data-lisp-arr="prof-kmh" data-lisp-idx="0"><span class="input-unit">km/h</span></div></td>
+                      <td><div class="input-unit-wrap"><input type="number" min="0" max="255" data-lisp-arr="prof-rear" data-lisp-idx="0"><span class="input-unit">A</span></div></td>
+                      <td><div class="input-unit-wrap"><input type="number" min="0" max="255" data-lisp-arr="prof-front" data-lisp-idx="0"><span class="input-unit">A</span></div></td>
                     </tr>
                     <tr class="prof-row" data-prof-idx="1">
                       <td><strong data-i18n="lisp_gear_2">Gang 2</strong><div class="prof-row-split" data-split-lbl="1"></div></td>
-                      <td><input type="number" min="1" max="255" data-lisp-arr="prof-kmh" data-lisp-idx="1"></td>
-                      <td><input type="number" min="0" max="255" data-lisp-arr="prof-rear" data-lisp-idx="1"></td>
-                      <td><input type="number" min="0" max="255" data-lisp-arr="prof-front" data-lisp-idx="1"></td>
+                      <td><div class="input-unit-wrap"><input type="number" min="1" max="255" data-lisp-arr="prof-kmh" data-lisp-idx="1"><span class="input-unit">km/h</span></div></td>
+                      <td><div class="input-unit-wrap"><input type="number" min="0" max="255" data-lisp-arr="prof-rear" data-lisp-idx="1"><span class="input-unit">A</span></div></td>
+                      <td><div class="input-unit-wrap"><input type="number" min="0" max="255" data-lisp-arr="prof-front" data-lisp-idx="1"><span class="input-unit">A</span></div></td>
                     </tr>
                     <tr class="prof-row" data-prof-idx="2">
                       <td><strong data-i18n="lisp_gear_3">Gang 3</strong> <small style="color:var(--muted);" data-i18n="lisp_fallback_tag">(Fallback)</small><div class="prof-row-split" data-split-lbl="2"></div></td>
-                      <td><input type="number" min="1" max="255" data-lisp-arr="prof-kmh" data-lisp-idx="2"></td>
-                      <td><input type="number" min="0" max="255" data-lisp-arr="prof-rear" data-lisp-idx="2"></td>
-                      <td><input type="number" min="0" max="255" data-lisp-arr="prof-front" data-lisp-idx="2"></td>
+                      <td><div class="input-unit-wrap"><input type="number" min="1" max="255" data-lisp-arr="prof-kmh" data-lisp-idx="2"><span class="input-unit">km/h</span></div></td>
+                      <td><div class="input-unit-wrap"><input type="number" min="0" max="255" data-lisp-arr="prof-rear" data-lisp-idx="2"><span class="input-unit">A</span></div></td>
+                      <td><div class="input-unit-wrap"><input type="number" min="0" max="255" data-lisp-arr="prof-front" data-lisp-idx="2"><span class="input-unit">A</span></div></td>
                     </tr>
                   </tbody>
                 </table>
@@ -483,29 +498,29 @@
                   <thead>
                     <tr>
                       <th data-i18n="lisp_col_gear">Gang</th>
-                      <th data-i18n="lisp_col_kmh">Max km/h</th>
-                      <th data-i18n="lisp_col_rear">Rear / Master (A)</th>
-                      <th data-i18n="lisp_col_front">Front / Slave (A)</th>
+                      <th data-i18n="lisp_col_kmh">Max. Geschw.</th>
+                      <th data-i18n="lisp_col_rear">Rear / Master</th>
+                      <th data-i18n="lisp_col_front">Front / Slave</th>
                     </tr>
                   </thead>
                   <tbody>
                     <tr class="prof-row" data-prof-idx="3">
                       <td><strong data-i18n="lisp_gear_s1">S-Gang 1</strong><div class="prof-row-split" data-split-lbl="3"></div></td>
-                      <td><input type="number" min="1" max="255" data-lisp-arr="prof-kmh" data-lisp-idx="3"></td>
-                      <td><input type="number" min="0" max="255" data-lisp-arr="prof-rear" data-lisp-idx="3"></td>
-                      <td><input type="number" min="0" max="255" data-lisp-arr="prof-front" data-lisp-idx="3"></td>
+                      <td><div class="input-unit-wrap"><input type="number" min="1" max="255" data-lisp-arr="prof-kmh" data-lisp-idx="3"><span class="input-unit">km/h</span></div></td>
+                      <td><div class="input-unit-wrap"><input type="number" min="0" max="255" data-lisp-arr="prof-rear" data-lisp-idx="3"><span class="input-unit">A</span></div></td>
+                      <td><div class="input-unit-wrap"><input type="number" min="0" max="255" data-lisp-arr="prof-front" data-lisp-idx="3"><span class="input-unit">A</span></div></td>
                     </tr>
                     <tr class="prof-row" data-prof-idx="4">
                       <td><strong data-i18n="lisp_gear_s2">S-Gang 2</strong><div class="prof-row-split" data-split-lbl="4"></div></td>
-                      <td><input type="number" min="1" max="255" data-lisp-arr="prof-kmh" data-lisp-idx="4"></td>
-                      <td><input type="number" min="0" max="255" data-lisp-arr="prof-rear" data-lisp-idx="4"></td>
-                      <td><input type="number" min="0" max="255" data-lisp-arr="prof-front" data-lisp-idx="4"></td>
+                      <td><div class="input-unit-wrap"><input type="number" min="1" max="255" data-lisp-arr="prof-kmh" data-lisp-idx="4"><span class="input-unit">km/h</span></div></td>
+                      <td><div class="input-unit-wrap"><input type="number" min="0" max="255" data-lisp-arr="prof-rear" data-lisp-idx="4"><span class="input-unit">A</span></div></td>
+                      <td><div class="input-unit-wrap"><input type="number" min="0" max="255" data-lisp-arr="prof-front" data-lisp-idx="4"><span class="input-unit">A</span></div></td>
                     </tr>
                     <tr class="prof-row" data-prof-idx="5">
                       <td><strong data-i18n="lisp_gear_s3">S-Gang 3</strong><div class="prof-row-split" data-split-lbl="5"></div></td>
-                      <td><input type="number" min="1" max="255" data-lisp-arr="prof-kmh" data-lisp-idx="5"></td>
-                      <td><input type="number" min="0" max="255" data-lisp-arr="prof-rear" data-lisp-idx="5"></td>
-                      <td><input type="number" min="0" max="255" data-lisp-arr="prof-front" data-lisp-idx="5"></td>
+                      <td><div class="input-unit-wrap"><input type="number" min="1" max="255" data-lisp-arr="prof-kmh" data-lisp-idx="5"><span class="input-unit">km/h</span></div></td>
+                      <td><div class="input-unit-wrap"><input type="number" min="0" max="255" data-lisp-arr="prof-rear" data-lisp-idx="5"><span class="input-unit">A</span></div></td>
+                      <td><div class="input-unit-wrap"><input type="number" min="0" max="255" data-lisp-arr="prof-front" data-lisp-idx="5"><span class="input-unit">A</span></div></td>
                     </tr>
                   </tbody>
                 </table>
@@ -520,8 +535,11 @@
           <div class="brake-card-content">
           <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-end; gap:12px; margin-bottom:12px;">
             <div>
-              <h2 data-i18n="lisp_brake_title">Progressive Reed-E-Bremse (<code>P11</code>)</h2>
-              <p class="desc" style="margin-bottom:0;" data-i18n="lisp_brake_desc">Sanft ansteigende E-Bremse, im Display über <code>P11</code> (Stufe 1–5, 0 = Aus) wählbar.</p>
+              <div style="display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-bottom:6px;">
+                <h2 style="margin:0;" data-i18n="lisp_brake_title">Progressive Reed-E-Bremse (<code>P11</code>)</h2>
+                <span class="pill warn">BETA</span>
+              </div>
+              <div class="smode-hints inline" style="margin-bottom:0;" data-i18n="lisp_brake_desc"><span class="smode-hint hint-pset">P-Setting <code>P11</code>: Sanft ansteigende E-Bremse, im Display (Stufe 1–5, 0 = Aus) wählbar</span></div>
             </div>
             <div class="field" style="min-width:260px;">
               <label>
@@ -583,7 +601,8 @@
           <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
             <h2 style="margin:0;" data-i18n="lisp_prev_title">Vorschau: User-Settings-Block</h2>
             <div class="toolbar-group">
-              <a class="btn sm" href="https://github.com/up2smoke/h11_VsettLisp_M0D#readme" target="_blank" rel="noopener">h11_VsettLisp_M0D Repo</a>
+              <button id="btnLispCopy" class="btn sm" type="button" disabled data-i18n="lisp_btn_copy">Block kopieren</button>
+              <button id="btnLispDownloadBottom" class="btn sm ok" type="button" disabled data-i18n="lisp_btn_download">.lisp herunterladen</button>
               <a class="btn sm" href="../lisp_usersettings_wiki.md" target="_blank" rel="noopener">User Settings Wiki</a>
             </div>
           </div>
@@ -601,6 +620,6 @@
   </div>
 
   <div id="toast" class="toast"></div>
-  <script src="./app.js?v=20261225u"></script>
+  <script src="./app.js?v=20261225z11"></script>
 </body>
 </html>
